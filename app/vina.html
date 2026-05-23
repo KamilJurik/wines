@@ -382,6 +382,9 @@
         ? `<div class="wine-privlastek">${esc(v.privlastek)}</div>` : '';
       const lahveHtml = (v.pocetLahvi || 0) > 0
         ? `<div class="wine-lahve">🍾 ${v.pocetLahvi} ${sklonujLahev(v.pocetLahvi)}</div>` : '';
+      const umisteni = formatUmisteni(v);
+      const umisteniHtml = umisteni
+        ? `<div class="wine-umisteni">📍 ${esc(umisteni)}</div>` : '';
       const tagyHtml = Array.isArray(v.tagy) && v.tagy.length
         ? `<div class="wine-tags-row">${v.tagy.slice(0, 4).map(t => `<span class="wine-tag-mini">${esc(t)}</span>`).join('')}</div>`
         : '';
@@ -398,6 +401,7 @@
           ${v.zemePouvodu ? `<div class="wine-meta">${esc(v.zemePouvodu)}</div>` : ''}
           <div class="stars-row">${hvezdy}</div>
           ${lahveHtml}
+          ${umisteniHtml}
           ${tagyHtml}
           ${owner}
         </a>`;

@@ -498,6 +498,12 @@ body {
   border-radius: 20px;
   padding: 2px 8px;
 }
+.wine-umisteni {
+  display: block;
+  font-size: 11px;
+  color: var(--gold);
+  margin-top: 6px;
+}
 
 .wine-owner {
   font-size: 11px;

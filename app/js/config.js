@@ -20,6 +20,24 @@ function sklonujLahev(n) { return n === 1 ? 'láhev' : (n >= 2 && n <= 4) ? 'lá
 // Backward-compatible čtení viniční tratě (typo `vinacniTrat` v <=2.1)
 function ctiVinicniTrat(v) { return v.vinicniTrat || v.vinacniTrat || ''; }
 
+// Fyzické úložiště — popisky pozic dle typu (vinotéka: police/místo, sklep: box/řada).
+function ulozisteLabels(typ) {
+  return typ === 'sklep'
+    ? { a: 'Box', b: 'Řada' }
+    : { a: 'Police', b: 'Místo' };
+}
+function ulozisteTypNazev(typ) { return typ === 'sklep' ? 'Sklep' : 'Vinotéka'; }
+
+// Sestaví čitelné umístění láhve, např. "Vinotéka obývák · police 3 · místo 5".
+function formatUmisteni(v) {
+  if (!v || !v.ulozisteId) return '';
+  const L = ulozisteLabels(v.ulozisteTyp);
+  const parts = [v.ulozisteNazev || ulozisteTypNazev(v.ulozisteTyp)];
+  if (v.pozA !== undefined && v.pozA !== null && String(v.pozA).trim() !== '') parts.push(L.a.toLowerCase() + ' ' + v.pozA);
+  if (v.pozB !== undefined && v.pozB !== null && String(v.pozB).trim() !== '') parts.push(L.b.toLowerCase() + ' ' + v.pozB);
+  return parts.join(' · ');
+}
+
 // Hvězdičkové hodnocení s podporou půlhvězdy (desetinné hodnoty, např. 4.5).
 // Textová varianta: plné ★ + "½" pro půlku (např. 4.5 → "★★★★½").
 function hvezdyText(h) {

@@ -352,6 +352,25 @@
               </div>
               <div class="form-hint">Rok konzumace, např. 2025 – 2030</div>
             </div>
+
+            <!-- Fyzické umístění láhve (úložiště) -->
+            <div class="form-group">
+              <label for="f_uloziste">Umístění (úložiště)</label>
+              <select id="f_uloziste" onchange="ulozisteZmena()">
+                <option value="">— nezařazeno —</option>
+              </select>
+              <div class="form-hint">Vinotéky a sklepy spravuješ ve <a href="profil.html" style="color:var(--wine)">svém profilu</a>.</div>
+            </div>
+            <div class="grid2" id="pozRow" style="display:none">
+              <div class="form-group" style="margin-bottom:0">
+                <label id="labPozA" for="f_pozA">Police</label>
+                <input type="text" id="f_pozA" placeholder="č.">
+              </div>
+              <div class="form-group" style="margin-bottom:0">
+                <label id="labPozB" for="f_pozB">Místo</label>
+                <input type="text" id="f_pozB" placeholder="č.">
+              </div>
+            </div>
           </div>
         </div><!-- /Vinný sklep -->
 
@@ -478,6 +497,7 @@
 
     let aktualniUser = null;
     let jeAdmin      = false;
+    let mojeUloziste = [];   // [{id,nazev,typ}]
     let vinoId       = null;
     let fotoBase64   = null;   // base64 nově nahrané (nezpracované)
     let fotoUrl      = null;   // existující URL ze Storage
@@ -525,11 +545,13 @@
     }
 
     // ── Auth guard ────────────────────────────────────────────
-    auth.onAuthStateChanged(user => {
+    auth.onAuthStateChanged(async user => {
       if (!user) { window.location.href = 'index.html'; return; }
       aktualniUser = user;
       jeAdmin = user.email === ADMIN_EMAIL;
       document.getElementById('headerUser').textContent = user.displayName || user.email;
+
+      await nacistMojeUloziste();  // ať je select naplněný před načtením vína
 
       vinoId = new URLSearchParams(location.search).get('id');
       if (vinoId) {
@@ -548,6 +570,35 @@
         nastavitNapovedu('nova');
       }
     });
+
+    // ── Úložiště (vinotéky / sklepy) ──────────────────────────
+    async function nacistMojeUloziste() {
+      try {
+        const snap = await db.collection('uloziste')
+          .where('userId', '==', aktualniUser.uid).get();
+        mojeUloziste = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (a.nazev || '').localeCompare(b.nazev || '', 'cs'));
+      } catch (e) { mojeUloziste = []; }
+      const sel = pole('f_uloziste');
+      const keep = sel.value;
+      sel.innerHTML = '<option value="">— nezařazeno —</option>' +
+        mojeUloziste.map(u =>
+          `<option value="${u.id}">${(u.nazev || '').replace(/</g,'&lt;')} (${ulozisteTypNazev(u.typ)})</option>`
+        ).join('');
+      if (keep) sel.value = keep;
+    }
+
+    function ulozisteZmena() {
+      const sel = pole('f_uloziste');
+      const u = mojeUloziste.filter(x => x.id === sel.value)[0];
+      const typ = u ? u.typ : (sel.selectedOptions[0] && sel.selectedOptions[0].dataset.typ) || '';
+      const row = document.getElementById('pozRow');
+      if (!sel.value) { row.style.display = 'none'; return; }
+      const L = ulozisteLabels(typ);
+      document.getElementById('labPozA').textContent = L.a;
+      document.getElementById('labPozB').textContent = L.b;
+      row.style.display = '';
+    }
 
     // ── Načtení existujícího vína ─────────────────────────────
     async function nacistVino(id) {
@@ -664,6 +715,24 @@
       pole('f_pocetLahvi').value  = v.pocetLahvi  != null ? v.pocetLahvi : '';
       pole('f_pitOd').value       = v.pitOd       || '';
       pole('f_pitDo').value       = v.pitDo       || '';
+
+      // Úložiště (umístění láhve)
+      var uSel = pole('f_uloziste');
+      if (v.ulozisteId) {
+        var known = false;
+        for (var i = 0; i < mojeUloziste.length; i++) if (mojeUloziste[i].id === v.ulozisteId) known = true;
+        if (!known) {  // admin u cizího vína — dočasná volba ať se zobrazí
+          var opt = document.createElement('option');
+          opt.value = v.ulozisteId;
+          opt.textContent = (v.ulozisteNazev || 'Úložiště') + ' (' + ulozisteTypNazev(v.ulozisteTyp) + ')';
+          opt.dataset.typ = v.ulozisteTyp || '';
+          uSel.appendChild(opt);
+        }
+        uSel.value = v.ulozisteId;
+      } else { uSel.value = ''; }
+      pole('f_pozA').value = (v.pozA != null ? v.pozA : '');
+      pole('f_pozB').value = (v.pozB != null ? v.pozB : '');
+      ulozisteZmena();
       setDatum(v.datumDegustace);
       pole('f_komentar').value   = v.komentar    || '';
       if (v.hodnoceni) nastavHodnoceni(v.hodnoceni);
@@ -790,6 +859,16 @@
         tagy:                tagy.slice(),
         wishlist:            !!pole('f_wishlist').checked,
       };
+
+      // Úložiště (umístění láhve)
+      var _uId = pole('f_uloziste').value;
+      var _u = null;
+      for (var _i = 0; _i < mojeUloziste.length; _i++) if (mojeUloziste[_i].id === _uId) _u = mojeUloziste[_i];
+      data.ulozisteId    = _uId || null;
+      data.ulozisteNazev = _u ? _u.nazev : (_uId ? (aktualniVino && aktualniVino.ulozisteNazev) || '' : '');
+      data.ulozisteTyp   = _u ? _u.typ   : (_uId ? (aktualniVino && aktualniVino.ulozisteTyp)   || '' : '');
+      data.pozA          = _uId ? pole('f_pozA').value.trim() : '';
+      data.pozB          = _uId ? pole('f_pozB').value.trim() : '';
 
       try {
         // Foto handling — base64 přímo ve Firestore (Spark plan)

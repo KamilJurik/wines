@@ -66,6 +66,17 @@ service cloud.firestore {
       allow delete: if isApproved() && isOwner(resource);
     }
 
+    // ───── uloziste ────────────────────────────────────────────
+    // Fyzická úložiště (vinotéka / sklep). Každý vidí/spravuje jen svá; admin čte.
+    match /uloziste/{id} {
+      allow read:   if isOwner(resource) || isAdmin();
+      allow create: if isApproved()
+                    && request.resource.data.userId == request.auth.uid;
+      allow update: if isOwner(resource)
+                    && request.resource.data.userId == resource.data.userId;
+      allow delete: if isOwner(resource) || isAdmin();
+    }
+
     // ───── auditLog ────────────────────────────────────────────
     // Pouze admin čte; zápis kdokoli přihlášený admin (zapisuje sám sebe).
     match /auditLog/{id} {

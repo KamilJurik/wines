@@ -74,6 +74,34 @@
       </div>
     </div>
 
+    <!-- Moje úložiště (vinotéky / sklepy) -->
+    <div class="fcard" style="margin-top:16px">
+      <div class="fcard-header">
+        <span class="fcard-icon">🗄️</span> Moje úložiště
+      </div>
+      <div class="fcard-body">
+        <p class="form-hint" style="margin-bottom:12px">
+          Vinotéky a sklepy, kam pak u jednotlivých vín zařazuješ konkrétní láhve.
+          Vinotéka má <strong>police</strong> a <strong>místa</strong>, sklep má <strong>boxy</strong> a <strong>řady</strong>.
+        </p>
+        <div id="ulozisteList"><div class="form-hint">Načítám…</div></div>
+        <div class="grid2" style="margin-top:14px">
+          <div class="form-group" style="margin-bottom:0">
+            <label for="u_nazev">Název</label>
+            <input type="text" id="u_nazev" placeholder="např. Vinotéka obývák">
+          </div>
+          <div class="form-group" style="margin-bottom:0">
+            <label for="u_typ">Typ</label>
+            <select id="u_typ">
+              <option value="vinoteka">Vinotéka (police → místa)</option>
+              <option value="sklep">Sklep (boxy → řady)</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:12px" id="addUlozisteBtn" onclick="pridatUloziste()">+ Přidat úložiště</button>
+      </div>
+    </div>
+
     <!-- Claude API klíč pro Claude Vision OCR — DOČASNĚ SKRYTO -->
     <div class="fcard" style="margin-top:16px;display:none">
       <div class="fcard-header">
@@ -111,6 +139,7 @@
       document.getElementById('p_jmeno').value  = user.displayName || '';
       document.getElementById('p_email').value  = user.email || '';
       originalEmail = user.email || '';
+      nacistUloziste();
 
       // Předvyplň zamaskovaný Claude API klíč, pokud existuje
       const klic = localStorage.getItem('vinora_claude_api_key');
@@ -238,6 +267,69 @@
       }
       btn.disabled = false;
       btn.textContent = 'Změnit heslo';
+    }
+
+    // ── Úložiště (vinotéky / sklepy) ──────────────────────────
+    function escUl(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+    async function nacistUloziste() {
+      const wrap = document.getElementById('ulozisteList');
+      try {
+        const snap = await db.collection('uloziste')
+          .where('userId', '==', auth.currentUser.uid).get();
+        const items = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (a.nazev || '').localeCompare(b.nazev || '', 'cs'));
+        if (!items.length) {
+          wrap.innerHTML = '<div class="form-hint">Zatím nemáš žádné úložiště. Přidej první níže.</div>';
+          return;
+        }
+        wrap.innerHTML = items.map(u => {
+          const lbl = ulozisteTypNazev(u.typ);
+          const sub = u.typ === 'sklep' ? 'boxy → řady' : 'police → místa';
+          return `<div class="user-row" style="margin-bottom:8px">
+            <div class="user-avatar">${u.typ === 'sklep' ? '🗄️' : '🍷'}</div>
+            <div class="user-info">
+              <div class="user-name">${escUl(u.nazev)}</div>
+              <div class="user-email">${lbl} · ${sub}</div>
+            </div>
+            <button class="btn btn-danger btn-sm" onclick="smazatUloziste('${u.id}','${escUl(u.nazev)}')">Smazat</button>
+          </div>`;
+        }).join('');
+      } catch (err) {
+        wrap.innerHTML = '<div class="form-hint">Nepodařilo se načíst úložiště: ' + escUl(err.message) + '</div>';
+      }
+    }
+
+    async function pridatUloziste() {
+      const nazev = document.getElementById('u_nazev').value.trim();
+      const typ   = document.getElementById('u_typ').value;
+      if (!nazev) { zobrazMsg('Zadej název úložiště.', 'error'); return; }
+      const btn = document.getElementById('addUlozisteBtn');
+      btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Přidávám…';
+      try {
+        await db.collection('uloziste').add({
+          userId: auth.currentUser.uid,
+          nazev, typ,
+          datumVytvoreni: firebase.firestore.FieldValue.serverTimestamp(),
+        });
+        document.getElementById('u_nazev').value = '';
+        await nacistUloziste();
+        zobrazMsg('Úložiště přidáno.', 'success');
+      } catch (err) {
+        zobrazMsg('Chyba: ' + err.message, 'error');
+      }
+      btn.disabled = false; btn.textContent = '+ Přidat úložiště';
+    }
+
+    async function smazatUloziste(id, nazev) {
+      if (!confirm('Smazat úložiště „' + nazev + '"?\nVína v něm zůstanou, jen ztratí přiřazení.')) return;
+      try {
+        await db.collection('uloziste').doc(id).delete();
+        await nacistUloziste();
+        zobrazMsg('Úložiště smazáno.', 'success');
+      } catch (err) {
+        zobrazMsg('Chyba: ' + err.message, 'error');
+      }
     }
 
     function odhlasit() { auth.signOut().then(() => window.location.href = 'index.html'); }
