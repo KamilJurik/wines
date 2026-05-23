@@ -7,485 +7,343 @@
   <style>
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
+    /* ─── Téma — výchozí TMAVÉ "Pocket Cellar", světlé přes [data-theme=light] ─── */
     :root {
-      --wine:      #D4485D;
-      --wine-dark: #4A1620;
-      --gold:      #DCB378;
-      --gold-lt:   #E8C47A;
-      --cream:     #16151B;   /* form panel surface (tmavá) */
-      --text:      #F2EDE3;
-      --border:    #2E2A33;
-      --surface:   #1F1D26;   /* inputy */
-      --text-2:    #A09A8E;
-      --text-3:    #6B675F;
+      --bg: #0E0D12; --bg-elev: #16151B; --bg-elev-2: #1D1B23; --bg-elev-3: #25232C;
+      --border: #28262F; --border-2: #38353F;
+      --text: #F2EDE3; --text-2: #A09A8E; --text-3: #6B675F; --text-4: #45413B;
+      --wine: #D4485D; --wine-soft: rgba(212,72,93,0.12); --gold: #DCB378; --gold-soft: rgba(220,179,120,0.14);
+      --success: #7DB58A;
+      --white: #16151B;
+      --r-sm: 6px; --r-md: 10px; --r-lg: 14px;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --serif-italic: 'Cormorant Garamond', Georgia, serif;
+      --mono: 'JetBrains Mono', ui-monospace, monospace;
     }
     html[data-theme="light"] {
-      --wine:      #722F37;
-      --wine-dark: #3D1219;
-      --gold:      #C9963A;
-      --gold-lt:   #E8C47A;
-      --cream:     #F8F0E3;
-      --text:      #2C1810;
-      --border:    #D4C0A8;
-      --surface:   #FFFFFF;
-      --text-2:    #7A6560;
-      --text-3:    #9A8A84;
+      --bg: #F4EEE4; --bg-elev: #FFFFFF; --bg-elev-2: #FBF6EE; --bg-elev-3: #F3E9DC;
+      --border: #E2D5C4; --border-2: #D0BFA8;
+      --text: #2C1810; --text-2: #6F5B50; --text-3: #9A8576; --text-4: #C2B2A0;
+      --wine: #722F37; --wine-soft: rgba(114,47,55,0.10); --gold: #A9762E; --gold-soft: rgba(201,150,58,0.16);
+      --success: #3E8E5A;
+      --white: #FFFFFF;
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
       min-height: 100vh;
-      display: flex;
-      background: var(--wine-dark);
+      font-size: 14px;
+      line-height: 1.55;
+      letter-spacing: -0.005em;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+    input { font-family: inherit; font-size: inherit; }
+    .mono { font-family: var(--mono); font-size: 12px; letter-spacing: 0; }
+    .italic { font-family: var(--serif-italic); font-style: italic; }
+    .icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .icon.sm { width: 16px; height: 16px; }
+
+    /* ─── Layout ─── */
+    .login-page-2 {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1.25fr 0.85fr;
+      background: var(--bg);
     }
 
-    /* ── Levý panel ── */
-    .hero {
-      flex: 1;
-      background:
-        linear-gradient(160deg, rgba(61,18,25,0.92) 0%, rgba(114,47,55,0.75) 60%, rgba(61,18,25,0.95) 100%),
-        repeating-linear-gradient(
-          45deg,
-          transparent,
-          transparent 40px,
-          rgba(201,150,58,0.04) 40px,
-          rgba(201,150,58,0.04) 41px
-        );
+    /* LEFT */
+    .login-left {
+      position: relative;
+      padding: 40px 56px;
       display: flex;
       flex-direction: column;
-      justify-content: center;
-      padding: 60px 56px;
-      position: relative;
+      gap: 36px;
+      background:
+        radial-gradient(ellipse 600px 400px at 75% 15%, rgba(212,72,93,0.13), transparent 60%),
+        radial-gradient(ellipse 500px 400px at 15% 85%, rgba(220,179,120,0.08), transparent 60%),
+        linear-gradient(180deg, var(--bg-elev) 0%, var(--bg) 100%);
       overflow: hidden;
     }
+    .login-grid-lines {
+      position: absolute; inset: 0; pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 80px 80px;
+      mask-image: radial-gradient(ellipse 700px 600px at 60% 40%, black, transparent 70%);
+      -webkit-mask-image: radial-gradient(ellipse 700px 600px at 60% 40%, black, transparent 70%);
+    }
+    html[data-theme="light"] .login-grid-lines {
+      background-image:
+        linear-gradient(to right, rgba(0,0,0,0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0,0,0,0.035) 1px, transparent 1px);
+    }
+    .login-left > * { position: relative; z-index: 1; }
 
-    /* Dekorativní kruh v pozadí */
-    .hero::before {
-      content: '';
-      position: absolute;
-      width: 500px;
-      height: 500px;
-      border-radius: 50%;
-      border: 1px solid rgba(201,150,58,0.12);
-      top: -120px;
-      right: -160px;
-    }
-    .hero::after {
-      content: '';
-      position: absolute;
-      width: 320px;
-      height: 320px;
-      border-radius: 50%;
-      border: 1px solid rgba(201,150,58,0.08);
-      bottom: -80px;
-      left: -60px;
-    }
+    .login-top { display: flex; align-items: center; justify-content: space-between; }
+    .login-brand { display: inline-flex; align-items: baseline; }
+    .login-brand-name { font-size: 22px; font-weight: 600; letter-spacing: -0.025em; line-height: 1; }
+    .login-brand-name em { font-family: var(--serif-italic); font-style: italic; color: var(--gold); font-weight: 500; }
+    .login-brand-dot { width: 5px; height: 5px; background: var(--wine); border-radius: 50%; margin-left: 4px; align-self: flex-end; margin-bottom: 4px; }
+    .login-meta { font-size: 12px; color: var(--text-3); display: flex; align-items: center; gap: 10px; letter-spacing: 0.04em; }
+    .login-meta-sep { width: 4px; height: 4px; background: var(--text-4); border-radius: 50%; }
 
-    .hero-icon {
-      font-size: 52px;
-      margin-bottom: 20px;
-      display: block;
-      filter: drop-shadow(0 4px 12px rgba(0,0,0,0.5));
-    }
+    .login-hero-block { max-width: 540px; }
+    .login-kicker { font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); margin-bottom: 24px; font-weight: 600; }
+    .login-h1 { font-size: clamp(44px, 5vw, 70px); font-weight: 500; line-height: 1.0; letter-spacing: -0.025em; margin-bottom: 24px; }
+    .login-h1 em { font-family: var(--serif-italic); font-style: italic; color: var(--wine); font-weight: 500; }
+    .login-lead { font-family: var(--serif-italic); font-style: italic; font-size: 18px; color: var(--text-2); max-width: 460px; line-height: 1.5; }
 
-    .hero-title {
-      font-size: 48px;
-      font-weight: 800;
-      color: var(--gold-lt);
-      letter-spacing: -1px;
-      line-height: 1.05;
-      margin-bottom: 12px;
-    }
+    .login-pillars { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 28px; max-width: 600px; }
+    .pillar { display: flex; gap: 12px; align-items: flex-start; }
+    .pillar svg { color: var(--gold); width: 18px; height: 18px; flex-shrink: 0; margin-top: 2px; }
+    .pillar-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 3px; letter-spacing: -0.005em; }
+    .pillar-text { font-size: 12px; color: var(--text-2); line-height: 1.45; }
 
-    .hero-sub {
-      font-size: 16px;
-      color: rgba(248,240,227,0.65);
-      letter-spacing: 3px;
-      text-transform: uppercase;
-      font-weight: 500;
-      margin-bottom: 48px;
+    .fact-card {
+      max-width: 600px; padding: 16px 18px; position: relative;
+      background: linear-gradient(135deg, rgba(212,72,93,0.06) 0%, rgba(220,179,120,0.04) 100%);
+      border: 1px solid rgba(212,72,93,0.14); border-radius: var(--r-md);
     }
+    .fact-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .kicker-line { width: 28px; height: 1px; background: var(--gold); }
+    .kicker-text { font-size: 11.5px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
+    .fact-body { display: flex; gap: 14px; align-items: flex-start; }
+    .fact-emoji { font-size: 28px; line-height: 1; flex-shrink: 0; margin-top: 2px; filter: drop-shadow(0 2px 8px rgba(212,72,93,0.3)); }
+    .fact-title { font-family: var(--serif-italic); font-style: italic; font-size: 16px; color: var(--text); margin-bottom: 4px; font-weight: 500; }
+    .fact-text { font-size: 12.5px; color: var(--text-2); line-height: 1.5; }
+    .fact-next {
+      position: absolute; top: 14px; right: 14px; width: 26px; height: 26px;
+      border: 1px solid rgba(220,179,120,0.25); background: rgba(220,179,120,0.05);
+      color: var(--gold); border-radius: 6px; display: flex; align-items: center; justify-content: center; transition: all .15s;
+    }
+    .fact-next:hover { background: var(--gold-soft); transform: rotate(60deg); }
 
-    .hero-divider {
-      width: 48px;
-      height: 2px;
-      background: linear-gradient(90deg, var(--gold), transparent);
-      margin-bottom: 40px;
-    }
+    .login-bottom { margin-top: auto; padding-top: 24px; border-top: 1px solid var(--border); }
+    .login-quote { max-width: 520px; }
+    .login-quote .qmark { font-family: var(--serif-italic); font-size: 56px; line-height: 0.6; color: var(--gold); opacity: 0.5; display: block; margin-bottom: 6px; }
+    .login-quote p { font-family: var(--serif-italic); font-style: italic; font-size: 15px; line-height: 1.55; color: var(--text-2); margin-bottom: 10px; }
+    .login-quote .attr { font-size: 11.5px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-3); font-weight: 500; }
 
-    .hero-features {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
+    /* RIGHT · form */
+    .login-right {
+      background: var(--bg-elev); border-left: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center; padding: 40px; position: relative;
     }
+    .login-form-wrap { width: 100%; max-width: 360px; }
+    .login-form-head { margin-bottom: 28px; }
+    .login-form-head .kicker { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-3); }
+    .login-form-head h2 { font-size: 30px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.1; margin: 8px 0 4px; }
+    .login-form-head p { font-family: var(--serif-italic); font-style: italic; color: var(--text-2); font-size: 14px; }
 
-    .hero-features li {
-      display: flex;
-      align-items: flex-start;
-      gap: 14px;
-      color: rgba(248,240,227,0.75);
-      font-size: 15px;
-      line-height: 1.4;
+    .ifield { margin-bottom: 14px; }
+    .ifield label { display: block; font-size: 11px; font-weight: 500; font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-2); margin-bottom: 6px; }
+    .ifield input {
+      width: 100%; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--r-sm); color: var(--text); font-size: 14px; transition: border-color .15s, background .15s;
     }
+    .ifield input:focus { outline: none; border-color: var(--wine); background: var(--bg-elev-2); }
+    .ifield input::placeholder { color: var(--text-3); }
 
-    .feat-icon {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      background: rgba(201,150,58,0.15);
-      border: 1px solid rgba(201,150,58,0.25);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 15px;
-      flex-shrink: 0;
+    .b {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border: 1px solid transparent; border-radius: var(--r-sm);
+      font-size: 13px; font-weight: 600; transition: all .12s; white-space: nowrap;
     }
+    .b:disabled { opacity: 0.6; cursor: default; }
+    .b-primary { background: var(--wine); color: #fff; border-color: var(--wine); }
+    .b-primary:hover:not(:disabled) { filter: brightness(1.08); }
+    .b-default { background: var(--bg-elev-2); color: var(--text); border-color: var(--border); }
+    .b-default:hover { background: var(--bg-elev-3); border-color: var(--border-2); }
+    .b-ghost { background: transparent; color: var(--text-2); }
+    .b-ghost:hover { color: var(--text); background: var(--bg-elev-2); }
+    .b-full { width: 100%; }
+    .b-lg { padding: 11px 18px; font-size: 14px; }
 
-    .feat-text strong {
-      display: block;
-      color: var(--cream);
-      font-size: 14px;
-      margin-bottom: 1px;
-    }
-    .feat-text span {
-      font-size: 13px;
-      opacity: 0.7;
-    }
+    .login-divider { display: flex; align-items: center; gap: 10px; margin: 16px 0; font-size: 12px; color: var(--text-3); }
+    .login-divider::before, .login-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .login-tiny-help { margin-top: 16px; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 12.5px; color: var(--text-2); }
+    .login-tiny-help a:hover { color: var(--text); }
+    .login-form-footer { position: absolute; bottom: 24px; left: 0; right: 0; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 12px; color: var(--text-3); }
+    .login-form-footer .mono { color: var(--gold); opacity: 0.7; }
 
-    /* Facts strip */
-    .facts-strip {
-      border-top: 1px solid rgba(201,150,58,0.2);
-      margin-top: 36px;
-      padding-top: 22px;
-    }
-    .facts-strip-label {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      color: rgba(232,196,122,0.6);
-      margin-bottom: 10px;
-    }
-    .fact-box {
-      background: rgba(201,150,58,0.09);
-      border: 1px solid rgba(201,150,58,0.22);
-      border-radius: 10px;
-      padding: 13px 15px;
-      display: flex;
-      gap: 11px;
-      align-items: flex-start;
-    }
-    .fact-emoji { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
-    .fact-text { font-size: 13px; color: rgba(248,240,227,0.75); line-height: 1.55; }
-    .fact-text strong {
-      display: block;
-      color: #E8C47A;
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      margin-bottom: 3px;
-    }
+    .msg { padding: 10px 13px; border-radius: var(--r-sm); font-size: 13px; margin-bottom: 14px; display: none; }
+    .msg.error   { background: var(--wine-soft); color: var(--wine); border: 1px solid var(--wine-soft); }
+    .msg.success { background: rgba(125,181,138,0.13); color: var(--success); border: 1px solid rgba(125,181,138,0.35); }
 
-    .hero-quote {
-      margin-top: 48px;
-      padding-top: 32px;
-      border-top: 1px solid rgba(201,150,58,0.15);
-      color: rgba(248,240,227,0.4);
-      font-size: 13px;
-      font-style: italic;
-      line-height: 1.6;
-    }
-
-    /* ── Pravý panel — formulář ── */
-    .form-panel {
-      width: 420px;
-      flex-shrink: 0;
-      background: var(--cream);
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding: 48px 44px;
-      box-shadow: -8px 0 40px rgba(0,0,0,0.4);
-    }
-
-    .form-logo {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 36px;
-    }
-
-    .form-logo-icon {
-      font-size: 28px;
-    }
-
-    .form-logo-text {
-      font-size: 22px;
-      font-weight: 800;
-      color: var(--wine);
-      letter-spacing: -0.5px;
-    }
-
-    .form-heading {
-      font-size: 26px;
-      font-weight: 800;
-      color: var(--text);
-      margin-bottom: 6px;
-    }
-
-    .form-heading-sub {
-      font-size: 14px;
-      color: var(--text-2);
-      margin-bottom: 28px;
-    }
-
-    .form-group { margin-bottom: 16px; }
-
-    .form-group label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--text-2);
-      margin-bottom: 7px;
-    }
-
-    .form-group input {
-      width: 100%;
-      padding: 11px 14px;
-      border: 1.5px solid var(--border);
-      border-radius: 8px;
-      font-size: 15px;
-      color: var(--text);
-      background: var(--surface);
-      transition: border-color 0.2s, box-shadow 0.2s;
-      font-family: inherit;
-    }
-    .form-group input:focus {
-      outline: none;
-      border-color: var(--wine);
-      box-shadow: 0 0 0 3px rgba(114,47,55,0.08);
-    }
-
-    .btn-login {
-      width: 100%;
-      padding: 13px;
-      background: var(--wine);
-      color: white;
-      border: none;
-      border-radius: 8px;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.2s;
-      font-family: inherit;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      margin-top: 4px;
-    }
-    .btn-login:hover:not(:disabled) { background: var(--wine-dark); }
-    .btn-login:disabled { opacity: 0.6; cursor: default; }
-
-    .divider {
-      text-align: center;
-      color: var(--text-3);
-      font-size: 12px;
-      margin: 16px 0;
-      position: relative;
-    }
-    .divider::before, .divider::after {
-      content: '';
-      position: absolute;
-      top: 50%;
-      width: 44%;
-      height: 1px;
-      background: var(--border);
-    }
-    .divider::before { left: 0; }
-    .divider::after  { right: 0; }
-
-    .btn-register {
-      width: 100%;
-      padding: 11px;
-      background: transparent;
-      color: var(--wine);
-      border: 1.5px solid var(--wine);
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.2s;
-      font-family: inherit;
-    }
-    .btn-register:hover { background: rgba(114,47,55,0.05); }
-
-    .btn-back {
-      width: 100%;
-      padding: 9px;
-      background: transparent;
-      color: #7A6560;
-      border: none;
-      font-size: 14px;
-      cursor: pointer;
-      font-family: inherit;
-      margin-top: 8px;
-    }
-    .btn-back:hover { color: var(--wine); }
-
-    .msg {
-      padding: 10px 14px;
-      border-radius: 7px;
-      margin-bottom: 14px;
-      font-size: 13px;
-      display: none;
-    }
-    .msg.error   { background: #FEF2F2; color: #991B1B; border: 1px solid #FECACA; }
-    .msg.success { background: #F0FDF4; color: #166534; border: 1px solid #BBF7D0; }
-
-    .spinner {
-      display: inline-block;
-      width: 15px;
-      height: 15px;
-      border: 2px solid rgba(255,255,255,0.3);
-      border-top-color: white;
-      border-radius: 50%;
-      animation: spin 0.6s linear infinite;
-    }
+    .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin .6s linear infinite; vertical-align: -2px; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
     /* Responsive */
-    @media (max-width: 860px) {
-      body { flex-direction: column; }
-      .hero {
-        padding: 40px 28px 36px;
-        flex: none;
-      }
-      .hero-title { font-size: 34px; }
-      .hero-features { display: none; }
-      .hero-quote { display: none; }
-      .form-panel {
-        width: 100%;
-        padding: 36px 28px;
-        box-shadow: none;
-      }
+    @media (max-width: 1000px) {
+      .login-page-2 { grid-template-columns: 1fr; }
+      .login-left { padding: 32px 28px; gap: 28px; }
+      .login-right { border-left: none; border-top: 1px solid var(--border); padding: 40px 28px 72px; }
+      .login-pillars { grid-template-columns: 1fr; }
+      .login-form-footer { position: static; margin-top: 28px; }
     }
   </style>
   <script src="js/theme.js"></script>
 </head>
 <body>
+  <div class="login-page-2">
 
-  <!-- Levý dekorativní panel -->
-  <div class="hero">
-    <span class="hero-icon">🍷</span>
-    <h1 class="hero-title">Vinora</h1>
-    <p class="hero-sub">Příběh v každé skleničce.</p>
-    <div class="hero-divider"></div>
+    <!-- LEFT · atmospheric -->
+    <aside class="login-left">
+      <div class="login-grid-lines"></div>
 
-    <ul class="hero-features">
-      <li>
-        <div class="feat-icon">📖</div>
-        <div class="feat-text">
-          <strong>Osobní sbírka</strong>
-          <span>Evidujte každou láhev — odrůda, vinařství, ročník a 15 dalších parametrů</span>
+      <header class="login-top">
+        <div class="login-brand">
+          <span class="login-brand-name">Vin<em>ora</em></span>
+          <span class="login-brand-dot"></span>
         </div>
-      </li>
-      <li>
-        <div class="feat-icon">⭐</div>
-        <div class="feat-text">
-          <strong>Hodnocení a komentáře</strong>
-          <span>Zaznamenejte si dojmy z každé degustace vlastními slovy</span>
+        <div class="login-meta">
+          <span class="mono" id="metaVersion">v3.0</span>
+          <span class="login-meta-sep"></span>
+          <span class="italic">Vinný deník</span>
         </div>
-      </li>
-      <li>
-        <div class="feat-icon">🔍</div>
-        <div class="feat-text">
-          <strong>Inteligentní vyhledávání</strong>
-          <span>Načtěte detaily vína z internetu nebo přímo z URL stránky e-shopu</span>
+      </header>
+
+      <div class="login-hero-block">
+        <div class="login-kicker">Příběh v každé skleničce</div>
+        <h1 class="login-h1">Příběh<br>v každé <em>skleničce.</em></h1>
+        <p class="login-lead">
+          Sbírka, kde každá láhev má svůj řádek
+          a vy si pamatujete, čím vás tehdy překvapila.
+        </p>
+      </div>
+
+      <div class="login-pillars">
+        <div class="pillar">
+          <svg class="icon" viewBox="0 0 24 24"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <div>
+            <div class="pillar-title">Hodnocení &amp; vzpomínky</div>
+            <div class="pillar-text">Hvězdy, komentář, datum — kdykoli si připomenete, čím vás víno překvapilo.</div>
+          </div>
         </div>
-      </li>
-      <li>
-        <div class="feat-icon">👨‍👩‍👧</div>
-        <div class="feat-text">
-          <strong>Sdílení v rodině</strong>
-          <span>Každý člen rodiny má svou sbírku, všichni mohou listovat celým archivem</span>
+        <div class="pillar">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg>
+          <div>
+            <div class="pillar-title">Sken etikety</div>
+            <div class="pillar-text">Vyfoťte a OCR vyplní pole. Nebo zadejte EAN, hledejte podle URL.</div>
+          </div>
         </div>
-      </li>
-    </ul>
-
-    <!-- Vinná zajímavost -->
-    <div class="facts-strip">
-      <div class="facts-strip-label">Věděli jste, že…</div>
-      <div class="fact-box" id="factBox">
-        <span class="fact-emoji" id="factEmoji"></span>
-        <div class="fact-text">
-          <strong id="factTitle"></strong>
-          <span id="factBody"></span>
+        <div class="pillar">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-4 7 4v13"/><path d="M9 12h6M9 16h6"/></svg>
+          <div>
+            <div class="pillar-title">Sklep s rytmem</div>
+            <div class="pillar-text">Počet láhví, okno pití. Vinora vám připomene, kdy je čas otevřít.</div>
+          </div>
+        </div>
+        <div class="pillar">
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><circle cx="17" cy="7" r="3"/></svg>
+          <div>
+            <div class="pillar-title">Soukromá sbírka</div>
+            <div class="pillar-text">Každý vidí jen svá vína; správce má přehled o celém archivu.</div>
+          </div>
         </div>
       </div>
-    </div>
-  </div>
 
-  <!-- Pravý panel — formulář -->
-  <div class="form-panel">
-    <div class="form-logo">
-      <span class="form-logo-icon">🍷</span>
-      <span class="form-logo-text">Vinora</span>
-    </div>
-
-    <!-- Přihlášení -->
-    <div id="loginForm">
-      <h2 class="form-heading">Přihlášení</h2>
-      <p class="form-heading-sub">Vítejte zpět ve Vinoře</p>
-
-      <div id="loginMsg" class="msg error"></div>
-
-      <div class="form-group">
-        <label for="loginEmail">E-mail</label>
-        <input type="email" id="loginEmail" placeholder="vas@email.cz" autocomplete="email">
-      </div>
-      <div class="form-group">
-        <label for="loginPassword">Heslo</label>
-        <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password">
+      <div class="fact-card">
+        <div class="fact-head">
+          <span class="kicker-line"></span>
+          <span class="kicker-text">Věděli jste, že…</span>
+        </div>
+        <div class="fact-body">
+          <div class="fact-emoji" id="factEmoji">🍇</div>
+          <div>
+            <div class="fact-title" id="factTitle"></div>
+            <p class="fact-text" id="factBody"></p>
+          </div>
+        </div>
+        <button class="fact-next" onclick="rotateFact()" title="Další fakt" type="button">
+          <svg class="icon sm" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.7 9.7 0 0 1 6 2.3L21 8"/><path d="M21 3v5h-5"/></svg>
+        </button>
       </div>
 
-      <button class="btn-login" id="loginBtn" onclick="prihlasit()">Přihlásit se</button>
-      <div class="divider">nebo</div>
-      <button class="btn-register" onclick="prepnout('registerForm')">Vytvořit nový účet</button>
-    </div>
+      <footer class="login-bottom">
+        <div class="login-quote">
+          <span class="qmark">„</span>
+          <p>V každé láhvi je krajina podzimu, ruce vinaře, trpělivost let — a vzpomínka, kterou si dnes uložíte.</p>
+          <span class="attr">— K. J., z deníku</span>
+        </div>
+      </footer>
+    </aside>
 
-    <!-- Registrace -->
-    <div id="registerForm" style="display:none">
-      <h2 class="form-heading">Nový účet</h2>
-      <p class="form-heading-sub">Začněte svůj příběh s vínem</p>
+    <!-- RIGHT · form -->
+    <main class="login-right">
+      <div class="login-form-wrap">
 
-      <div id="registerMsg" class="msg error"></div>
+        <!-- Přihlášení -->
+        <div id="loginForm">
+          <div class="login-form-head">
+            <span class="kicker">Vstup</span>
+            <h2>Vítejte zpět.</h2>
+            <p>Pokračujte ve svém sklepě.</p>
+          </div>
 
-      <div class="form-group">
-        <label for="regName">Vaše jméno</label>
-        <input type="text" id="regName" placeholder="např. Kamil" autocomplete="name">
+          <div id="loginMsg" class="msg error"></div>
+
+          <div class="ifield">
+            <label for="loginEmail">E-mail</label>
+            <input type="email" id="loginEmail" placeholder="vas@email.cz" autocomplete="email">
+          </div>
+          <div class="ifield">
+            <label for="loginPassword">Heslo</label>
+            <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password">
+          </div>
+
+          <button class="b b-primary b-full b-lg" id="loginBtn" onclick="prihlasit()" style="margin-top:8px">
+            Přihlásit se
+            <svg class="icon sm" viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </button>
+
+          <div class="login-divider">nebo</div>
+
+          <button class="b b-default b-full" onclick="prepnout('registerForm')">Vytvořit nový účet</button>
+        </div>
+
+        <!-- Registrace -->
+        <div id="registerForm" style="display:none">
+          <div class="login-form-head">
+            <span class="kicker">Nový účet</span>
+            <h2>Začněte příběh.</h2>
+            <p>Založte si vlastní vinný deník.</p>
+          </div>
+
+          <div id="registerMsg" class="msg error"></div>
+
+          <div class="ifield">
+            <label for="regName">Vaše jméno</label>
+            <input type="text" id="regName" placeholder="např. Kamil" autocomplete="name">
+          </div>
+          <div class="ifield">
+            <label for="regEmail">E-mail</label>
+            <input type="email" id="regEmail" placeholder="vas@email.cz" autocomplete="email">
+          </div>
+          <div class="ifield">
+            <label for="regPassword">Heslo</label>
+            <input type="password" id="regPassword" placeholder="Minimálně 6 znaků" autocomplete="new-password">
+          </div>
+
+          <button class="b b-primary b-full b-lg" id="regBtn" onclick="registrovat()" style="margin-top:8px">Vytvořit účet</button>
+          <div class="login-divider">nebo</div>
+          <button class="b b-ghost b-full" onclick="prepnout('loginForm')">← Zpět na přihlášení</button>
+        </div>
+
       </div>
-      <div class="form-group">
-        <label for="regEmail">E-mail</label>
-        <input type="email" id="regEmail" placeholder="vas@email.cz" autocomplete="email">
-      </div>
-      <div class="form-group">
-        <label for="regPassword">Heslo</label>
-        <input type="password" id="regPassword" placeholder="Minimálně 6 znaků" autocomplete="new-password">
-      </div>
 
-      <button class="btn-login" id="regBtn" onclick="registrovat()">Vytvořit účet</button>
-      <button class="btn-back" onclick="prepnout('loginForm')">← Zpět na přihlášení</button>
-    </div>
-
-    <div style="text-align:center;margin-top:28px;padding-top:16px;border-top:1px solid #D4C0A8;font-size:11px;color:#9A8A84;line-height:2">
-      <strong style="color:#722F37">🍷 Vinora</strong>
-      &nbsp;·&nbsp; <span id="footerVersion"></span>
-      &nbsp;·&nbsp; © Kamil Juřík, 2026
-    </div>
+      <footer class="login-form-footer">
+        <span class="mono" id="footerVersion">v3.0</span>
+        <span class="login-meta-sep"></span>
+        <span class="italic">© Kamil Juřík, 2026</span>
+      </footer>
+    </main>
   </div>
 
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -494,48 +352,46 @@
   <script src="js/config.js"></script>
   <script>
     document.getElementById('footerVersion').textContent = 'v' + APP_VERSION;
+    document.getElementById('metaVersion').textContent   = 'v' + APP_VERSION;
 
     // ── Vinné zajímavosti ─────────────────────────────────────
     const FAKTA = [
       { e:'🍇', t:'Kolik hroznů na láhev?', b:'Na výrobu jedné láhve vína (0,75 l) je potřeba přibližně 600–800 hroznů, tedy asi 1,2 kg ovoce.' },
       { e:'🌍', t:'Nejstarší víno světa', b:'Nejstarší dochované víno pochází z Gruzie — nálezy svědčí o výrobě vína již před 8 000 lety.' },
-      { e:'🥃', t:'Proč burgundské sklenice?', b:'Širší tvar burgundské sklenice zvyšuje kontakt vína se vzduchem, čímž se uvolňují aromatické látky a víno "dýchá".' },
+      { e:'🥃', t:'Proč burgundské sklenice?', b:'Širší tvar burgundské sklenice zvyšuje kontakt vína se vzduchem, čímž se uvolňují aromatické látky a víno „dýchá".' },
       { e:'🌡️', t:'Teplota skladování', b:'Ideální teplota pro dlouhodobé skladování vína je 12–14 °C s vlhkostí 70 %. Výkyvy teplot poškozují víno více než samotná teplota.' },
       { e:'🍾', t:'Tlak v šampaňském', b:'V láhvi šampaňského je tlak přibližně 5–6 atmosfér — stejný jako v pneumatice autobusu.' },
-      { e:'🌿', t:'Biodynamické vinařství', b:'Biodynamické vinařství se řídí lunárním kalendářem. "Ovocné dny" jsou považovány za ideální pro degustaci, "kořenové dny" méně příznivé.' },
+      { e:'🌿', t:'Biodynamické vinařství', b:'Biodynamické vinařství se řídí lunárním kalendářem. „Ovocné dny" jsou považovány za ideální pro degustaci.' },
       { e:'🎨', t:'Barva červeného vína', b:'Barvu červenému vínu dávají antokyaniny z hroznových slupek. Čím déle mošt na slupkách maceruje, tím je víno tmavší.' },
-      { e:'🔬', t:'Zbytkový cukr', b:'Suché víno má méně než 4 g/l zbytkového cukru. Sladké dezertní víno může mít i přes 200 g/l — cukr přirozeně konzervuje víno.' },
-      { e:'🧪', t:'Siřičitany a příroda', b:'Siřičitany (SO₂) se přirozeně tvoří při fermentaci každého vína. Přídavek SO₂ jako konzervant je v EU povolen a regulován.' },
-      { e:'🕰️', t:'Taniny a čas', b:'Taniny v červeném víně se časem polymerizují a víno získává hebčí, zakulacenější charakter — proto ročníky z dobrých let zrají desítky let.' },
-      { e:'🌸', t:'Rosé není směs', b:'Kvalitní rosé se nevyrábí mícháním červeného a bílého vína (výjimkou je šampaňské). Vzniká krátkou macerací červených hroznů — jen několik hodin.' },
-      { e:'🇨🇿', t:'Česká vinařská oblast', b:'Česká republika má dvě vinařské oblasti: Moravskou (94 % produkce) a Českou. Moravská se dělí na 4 podoblasti: Slováckou, Velkopavlovickou, Znojemskou a Mikulovskou.' },
-      { e:'💧', t:'Oranžové víno', b:'Oranžové víno je bílé víno vyrobené jako červené — mošt fermentuje na slupkách týdny až měsíce. Vznikají tak taniny a výrazná zlatooranžová barva.' },
-      { e:'🦴', t:'Kyseliny ve víně', b:'Víno obsahuje hlavně kyselinu vinnou, jablečnou a citronovou. Kyselost (pH 2,9–3,9) přirozeně konzervuje víno a dodává mu svěžest.' },
-      { e:'📏', t:'Proč 0,75 l?', b:'Objem 0,75 l se ustálil jako standard, protože odpovídá přibližně šesti sklenicím a původně byl kompromisem mezi anglickými galony a francouzskými litry.' },
+      { e:'🔬', t:'Zbytkový cukr', b:'Suché víno má méně než 4 g/l zbytkového cukru. Sladké dezertní víno může mít i přes 200 g/l.' },
+      { e:'🧪', t:'Siřičitany a příroda', b:'Siřičitany (SO₂) se přirozeně tvoří při fermentaci každého vína. Přídavek jako konzervant je v EU povolen a regulován.' },
+      { e:'🕰️', t:'Taniny a čas', b:'Taniny v červeném víně se časem polymerizují a víno získává hebčí charakter — proto dobré ročníky zrají desítky let.' },
+      { e:'🌸', t:'Rosé není směs', b:'Kvalitní rosé se nevyrábí mícháním červeného a bílého (kromě šampaňského). Vzniká krátkou macerací červených hroznů.' },
+      { e:'🇨🇿', t:'Česká vinařská oblast', b:'ČR má dvě vinařské oblasti: Moravskou (94 % produkce) a Českou. Morava má 4 podoblasti.' },
+      { e:'💧', t:'Oranžové víno', b:'Oranžové víno je bílé vyrobené jako červené — mošt fermentuje na slupkách týdny až měsíce.' },
+      { e:'📏', t:'Proč 0,75 l?', b:'Objem 0,75 l se ustálil jako standard — odpovídá zhruba šesti sklenicím a byl kompromisem mezi galony a litry.' },
     ];
 
-    (function zobrazFakt() {
+    function rotateFact() {
       const f = FAKTA[Math.floor(Math.random() * FAKTA.length)];
       document.getElementById('factEmoji').textContent = f.e;
       document.getElementById('factTitle').textContent = f.t;
       document.getElementById('factBody').textContent  = f.b;
-    })();
+    }
+    rotateFact();
 
     // ── Auth + schválení ──────────────────────────────────────
     // ADMIN_EMAIL je definován v js/config.js
     auth.onAuthStateChanged(async user => {
       if (!user) return;
-      // Admin se dostane vždy — vina.html mu případně vytvoří doc
       if (user.email === ADMIN_EMAIL) {
         window.location.href = 'vina.html';
         return;
       }
-      // Zkontroluj schválení
       const snap = await db.collection('uzivatele').doc(user.uid).get();
       if (snap.exists && snap.data().schvaleno) {
         window.location.href = 'vina.html';
       } else {
-        // Čeká na schválení (nebo doc neexistuje) — odhlásit a zobrazit zprávu
         await auth.signOut();
         zobrazMsg(document.getElementById('loginMsg'),
           'Váš účet čeká na schválení administrátorem. Zkuste to prosím později.');
@@ -585,7 +441,6 @@
       try {
         const cred = await auth.createUserWithEmailAndPassword(email, password);
         await cred.user.updateProfile({ displayName: name });
-        // Uložit uživatele do Firestore — čeká na schválení
         await db.collection('uzivatele').doc(cred.user.uid).set({
           jmeno:        name,
           email:        email,
@@ -594,10 +449,10 @@
         });
         await auth.signOut();
         prepnout('loginForm');
-        zobrazMsg(document.getElementById('loginMsg'),
-          '✓ Účet vytvořen! Vyčkejte prosím na schválení administrátorem.');
-        document.getElementById('loginMsg').className = 'msg success';
-        document.getElementById('loginMsg').style.display = 'block';
+        const lm = document.getElementById('loginMsg');
+        zobrazMsg(lm, '✓ Účet vytvořen! Vyčkejte prosím na schválení administrátorem.');
+        lm.className = 'msg success';
+        lm.style.display = 'block';
       } catch (err) {
         zobrazMsg(msg, prevestChybu(err.code));
         btn.disabled = false;
