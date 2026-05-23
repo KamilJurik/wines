@@ -42,9 +42,10 @@ service cloud.firestore {
     }
 
     // ───── vina ────────────────────────────────────────────────
-    // Schválený uživatel čte všechna vína; CRUD jen na svých (admin i na cizích).
+    // Každý čte jen SVÁ vína; admin čte všechna (read-only, vidí vlastníka).
+    // CRUD jen na svých (admin smí i na cizích — správa/import).
     match /vina/{id} {
-      allow read:   if isApproved();
+      allow read:   if isOwner(resource) || isAdmin();
       // Admin smí vytvářet vína i pod cizím userId (import jménem jiného uživatele).
       allow create: if isApproved()
                     && (request.resource.data.userId == request.auth.uid || isAdmin());
@@ -56,9 +57,9 @@ service cloud.firestore {
     }
 
     // ───── degustace ───────────────────────────────────────────
-    // Historie otevírání lahví / degustací. Každý záznam patří jednomu vínu.
+    // Historie otevírání lahví / degustací. Každý vidí jen své; admin všechna.
     match /degustace/{id} {
-      allow read:   if isApproved();
+      allow read:   if isOwner(resource) || isAdmin();
       allow create: if isApproved()
                     && request.resource.data.userId == request.auth.uid;
       allow update: if isApproved() && isOwner(resource);

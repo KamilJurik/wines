@@ -403,7 +403,7 @@
 
     <!-- Zpráva pro readonly režim -->
     <div id="readonlyMsg" class="msg info" style="margin-top:16px">
-      Toto víno přidal(a) jiný uživatel — nelze upravovat.
+      <span id="readonlyOwner">Toto víno patří jinému uživateli</span> — režim jen pro čtení.
     </div>
 
     <!-- Podobná vína (jen v editaci/detailu, ne při zakládání) -->
@@ -477,6 +477,7 @@
     document.getElementById('footerVersion').textContent = 'v' + APP_VERSION;
 
     let aktualniUser = null;
+    let jeAdmin      = false;
     let vinoId       = null;
     let fotoBase64   = null;   // base64 nově nahrané (nezpracované)
     let fotoUrl      = null;   // existující URL ze Storage
@@ -527,6 +528,7 @@
     auth.onAuthStateChanged(user => {
       if (!user) { window.location.href = 'index.html'; return; }
       aktualniUser = user;
+      jeAdmin = user.email === ADMIN_EMAIL;
       document.getElementById('headerUser').textContent = user.displayName || user.email;
 
       vinoId = new URLSearchParams(location.search).get('id');
@@ -576,6 +578,8 @@
           document.getElementById('onlinePanel').style.display = 'none';
           document.getElementById('formActions').style.display = 'none';
           document.getElementById('wishlistRow').style.display = 'none';
+          document.getElementById('readonlyOwner').textContent =
+            'Patří uživateli: ' + (v.uzivatelJmeno || '—');
           document.getElementById('readonlyMsg').style.display = 'block';
           setReadonly(true);
         }
@@ -595,7 +599,10 @@
         const list = document.getElementById('similarList');
         card.style.display = 'block';
 
-        const snap = await db.collection('vina').limit(300).get();
+        // Správce smí číst všechna; běžný uživatel jen svá (dle security rules)
+        const snap = jeAdmin
+          ? await db.collection('vina').limit(300).get()
+          : await db.collection('vina').where('userId', '==', aktualniUser.uid).limit(300).get();
         const vse  = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(x => x.id !== v.id);
 
         const score = (x) => {

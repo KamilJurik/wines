@@ -200,6 +200,7 @@
     let vsechnaVina  = [];
     let aktualniTab  = 'moje';   // 'moje' | 'wishlist' | 'vsechna'
     let aktualniUser = null;
+    let jeAdmin      = false;    // správce vidí všechna vína (read-only)
     let filtrySviditelne = false;
     let dashViditelny = false;
     let unsubVina    = null;     // unsubscribe pro onSnapshot — fix memory leaku
@@ -234,20 +235,35 @@
           await db.collection('uzivatele').doc(user.uid).update({ schvaleno: true });
         }
         document.getElementById('adminLink').style.display = 'inline';
+        jeAdmin = true;
       }
 
       aktualniUser = user;
       document.getElementById('headerUser').textContent = user.displayName || user.email;
+
+      // Tab „Všechna vína" jen pro správce; běžný uživatel vidí jen svá.
+      const tabV = document.getElementById('tabVsechna');
+      if (tabV) {
+        tabV.style.display = jeAdmin ? '' : 'none';
+        tabV.textContent = '👑 Všechna vína';
+      }
       nacistVina();
     });
 
     // ── Firestore listener (s unsubscribe — fix memory leaku) ──
     function nacistVina() {
       if (unsubVina) unsubVina();
-      unsubVina = db.collection('vina')
-        .orderBy('datumPridani', 'desc')
+      // Správce načte všechna vína; běžný uživatel jen svá (dle security rules).
+      const query = jeAdmin
+        ? db.collection('vina').orderBy('datumPridani', 'desc')
+        : db.collection('vina').where('userId', '==', aktualniUser.uid);
+      unsubVina = query
         .onSnapshot(snapshot => {
           vsechnaVina = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+          // běžný uživatel nemá orderBy (kvůli indexu) — seřaď klientsky
+          if (!jeAdmin) {
+            vsechnaVina.sort((a, b) => (b.datumPridani?.seconds || 0) - (a.datumPridani?.seconds || 0));
+          }
           document.getElementById('loadingState').style.display = 'none';
           naplnitFiltry();
           zobrazitVina();
@@ -628,12 +644,15 @@
       const vinaMap = Object.fromEntries(seznam.map(v => [v.id, v]));
 
       try {
-        // Posledních ~50 záznamů degustace (dle uživatele/tabu omezíme klientsky)
-        const snap = await db.collection('degustace')
-          .orderBy('casovaZnamka', 'desc')
-          .limit(60)
-          .get();
+        // Správce může číst všechny degustace; běžný uživatel jen své (dle rules).
+        const snap = jeAdmin
+          ? await db.collection('degustace').orderBy('casovaZnamka', 'desc').limit(60).get()
+          : await db.collection('degustace').where('userId', '==', aktualniUser.uid).get();
         let zaznamy = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (!jeAdmin) {
+          zaznamy.sort((a, b) => (b.casovaZnamka?.seconds || 0) - (a.casovaZnamka?.seconds || 0));
+          zaznamy = zaznamy.slice(0, 60);
+        }
 
         // Filtr dle aktuálního tabu (jen "moje" omezíme na svého uživatele)
         if (aktualniTab !== 'vsechna') {
