@@ -56,8 +56,25 @@
     document.body.appendChild(btn);
     paint();
   }
-  if (document.body) buildToggle();
-  else document.addEventListener('DOMContentLoaded', buildToggle);
+  // Wordmark „Vin·ora" — „ora" do Cormorant kurzívy (bez zásahu do markupu stránek)
+  function applyWordmark() {
+    var sels = ['.header-brand-row', '.form-logo-text', '.hero-title', '.login-header h1', '.app-footer strong'];
+    sels.forEach(function (s) {
+      var els = document.querySelectorAll(s);
+      for (var i = 0; i < els.length; i++) {
+        var el = els[i];
+        if (el.getAttribute('data-wm')) continue;
+        if (el.innerHTML.indexOf('Vinora') !== -1 && el.innerHTML.indexOf('wordmark-ora') === -1) {
+          el.innerHTML = el.innerHTML.replace('Vinora', 'Vin<em class="wordmark-ora">ora</em>');
+          el.setAttribute('data-wm', '1');
+        }
+      }
+    });
+  }
+
+  function onReady() { buildToggle(); applyWordmark(); }
+  if (document.body) onReady();
+  else document.addEventListener('DOMContentLoaded', onReady);
 
   // veřejné API (volitelné)
   window.vinoraSetTheme = function (t) {

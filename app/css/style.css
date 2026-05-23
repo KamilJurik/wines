@@ -39,6 +39,10 @@
   --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --serif-italic: 'Cormorant Garamond', Georgia, serif;
   --mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
 }
 
 html[data-theme="light"] {
@@ -1852,7 +1856,86 @@ body {
   border-radius: 10px;
   margin-right: 6px;
 }
-.audit-action.schvalil { background: #D1FAE5; color: #065F46; }
-.audit-action.odebral  { background: #FEF3C7; color: #92400E; }
-.audit-action.smazal   { background: #FECACA; color: #991B1B; }
+.audit-action.schvalil { background: var(--ok-bg);   color: var(--ok-fg); }
+.audit-action.odebral  { background: var(--warn-bg); color: var(--warn-fg); }
+.audit-action.smazal   { background: var(--err-bg);  color: var(--err-fg); }
+
+/* ═══════════════════════════════════════════════════════════════
+   Concept "Pocket Cellar" — typografická vrstva nad stávajícím UI
+   (přenáší vizuální jazyk konceptu 2 na existující třídy)
+   ═══════════════════════════════════════════════════════════════ */
+
+/* Wordmark Vin·ora — „ora" v Cormorant kurzívě (wrapuje theme.js) */
+.header-brand-row, .form-logo-text, .sb-brand-name { font-weight: 600; letter-spacing: -0.02em; }
+.wordmark-ora {
+  font-family: var(--serif-italic);
+  font-style: italic;
+  font-weight: 500;
+  color: var(--gold);
+  letter-spacing: 0;
+}
+.header-subtitle {
+  font-family: var(--serif-italic);
+  font-style: italic;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+/* Nadpisy — tlumenější váha, sevřené */
+.page-title, .detail-title, .login-header h1, .form-heading, .modal-title {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* Kickery / sekční hlavičky / labely → JetBrains Mono, verzálky, prostrkané */
+.fcard-header, .section-title, .dash-section-title, .chart-title,
+.facts-strip-label, .vino-col-personal-label, .pit-nyni-title, .value-card-label {
+  font-family: var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+.stat-label {
+  font-family: var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 10px;
+}
+.form-group label {
+  font-family: var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--text-light);
+}
+/* Meta řádky karet — mono, drobné */
+.wine-meta, .wine-owner, .wine-umisteni, .similar-wine-meta, .detail-sub, .history-date {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.01em;
+}
+
+/* Karty — jemný okraj + hover (sjednocení s konceptem) */
+.fcard, .wine-card, .stat-card, .chart-card, .detail-card, .help-card,
+.online-panel, .map-card, .pit-nyni-banner, .value-card {
+  border: 1px solid var(--border);
+}
+.wine-card { transition: border-color .15s, transform .15s, box-shadow .15s; }
+.wine-card:hover { border-color: var(--border-2); }
+
+/* Tlačítka — koncept tvar (menší radius, lehčí váha) */
+.btn { border-radius: var(--r-sm); font-weight: 600; }
+.tab, .filters-toggle, .filter-select, .search-input, .mini-tab { border-radius: var(--r-sm); }
+
+/* Tmavý header — tlumený panel místo zářivého wine baru (jen tmavé téma) */
+html:not([data-theme="light"]) .app-header {
+  background: var(--bg-elev-2);
+  border-bottom: 1px solid var(--border);
+  box-shadow: none;
+}
+html:not([data-theme="light"]) .app-header .header-brand-row { color: var(--text); }
 
