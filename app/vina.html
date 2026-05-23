@@ -356,9 +356,7 @@
     }
 
     function kartaHtml(v) {
-      const hvezdy = [1,2,3,4,5].map(i =>
-        `<span class="star${i <= (v.hodnoceni||0) ? ' on' : ''}">★</span>`
-      ).join('');
+      const hvezdy = hvezdySpany(v.hodnoceni);
       const barvaCls = barvaTridaNazev(v.barva);
       const meta = [v.rocnik, v.odruda].filter(Boolean).join(' · ');
       const owner = aktualniTab === 'vsechna'
@@ -465,9 +463,9 @@
       }
 
       // Hodnocení
-      const maxH = Math.max(...[1,2,3,4,5].map(r => seznam.filter(v => v.hodnoceni === r).length), 1);
+      const maxH = Math.max(...[1,2,3,4,5].map(r => seznam.filter(v => Math.round(v.hodnoceni) === r).length), 1);
       document.getElementById('chartHodnoceni').innerHTML = [5,4,3,2,1].map(r => {
-        const c = seznam.filter(v => v.hodnoceni === r).length;
+        const c = seznam.filter(v => Math.round(v.hodnoceni) === r).length;
         return `<div class="chart-bar-row">
           <div class="chart-bar-label">${'★'.repeat(r)}</div>
           <div class="chart-bar-track"><div class="chart-bar-fill" style="width:${Math.round(c/maxH*100)}%"></div></div>
@@ -515,7 +513,7 @@
         ? top3.map(v =>
             `<a class="top-wine-row" href="vino.html?id=${v.id}">
               <div class="top-wine-name">${esc(v.nazev || 'Bez názvu')}</div>
-              <div class="top-wine-stars">${'★'.repeat(v.hodnoceni)}</div>
+              <div class="top-wine-stars">${hvezdyText(v.hodnoceni)}</div>
             </a>`).join('')
         : '<div style="font-size:12px;color:var(--text-light)">Žádná hodnocení</div>';
 
@@ -664,7 +662,7 @@
              ${polozky.map(({z, dt}) => {
                const vino = vinaMap[z.vinoId];
                const den  = dt.toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric' });
-               const stars = z.hodnoceni ? '★'.repeat(z.hodnoceni) : '';
+               const stars = z.hodnoceni ? hvezdyText(z.hodnoceni) : '';
                return `<a class="timeline-item" href="vino.html?id=${z.vinoId}">
                  <span class="date-mini">${den}</span>${esc(vino.nazev || '—')}
                  ${stars ? `<span class="stars-mini"> ${stars}</span>` : ''}

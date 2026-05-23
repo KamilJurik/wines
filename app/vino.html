@@ -616,7 +616,7 @@
           return;
         }
         list.innerHTML = `<div class="similar-wines">${top.map(x => {
-          const stars = x.hodnoceni ? '★'.repeat(x.hodnoceni) : '';
+          const stars = x.hodnoceni ? hvezdyText(x.hodnoceni) : '';
           const meta  = [x.rocnik, x.odruda].filter(Boolean).join(' · ');
           return `<a class="similar-wine-card" href="vino.html?id=${x.id}">
             <div class="similar-wine-name">${esc(x.nazev || 'Bez názvu')}</div>
@@ -1754,7 +1754,7 @@ Pokud něco není na etiketě vidět, vynechej to (ne null, prostě nezahrň pol
         list.innerHTML = zaznamy.map(z => {
           const dt = z.datum || (z.casovaZnamka
             ? new Date(z.casovaZnamka.seconds * 1000).toLocaleDateString('cs-CZ') : '—');
-          const stars = z.hodnoceni ? '★'.repeat(z.hodnoceni) : '— bez hodnocení';
+          const stars = z.hodnoceni ? hvezdyText(z.hodnoceni) : '— bez hodnocení';
           return `<div class="history-row">
             <div class="history-date">${esc(dt)}</div>
             <div class="history-body">

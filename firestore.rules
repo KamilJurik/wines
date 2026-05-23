@@ -42,14 +42,17 @@ service cloud.firestore {
     }
 
     // ───── vina ────────────────────────────────────────────────
-    // Schválený uživatel čte všechna vína; CRUD jen na svých.
+    // Schválený uživatel čte všechna vína; CRUD jen na svých (admin i na cizích).
     match /vina/{id} {
       allow read:   if isApproved();
+      // Admin smí vytvářet vína i pod cizím userId (import jménem jiného uživatele).
       allow create: if isApproved()
-                    && request.resource.data.userId == request.auth.uid;
-      allow update: if isApproved() && isOwner(resource)
+                    && (request.resource.data.userId == request.auth.uid || isAdmin());
+      // Admin smí editovat cizí vína (oprava importu), ale vlastníka měnit nesmí.
+      allow update: if isApproved() && (isOwner(resource) || isAdmin())
                     && request.resource.data.userId == resource.data.userId;
-      allow delete: if isApproved() && isOwner(resource);
+      // Admin smí mazat cizí vína (úklid / undo importu).
+      allow delete: if isApproved() && (isOwner(resource) || isAdmin());
     }
 
     // ───── degustace ───────────────────────────────────────────

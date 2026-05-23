@@ -413,6 +413,13 @@ body {
 
 .star { font-size: 15px; color: #DCCBBB; }
 .star.on { color: var(--gold); }
+.star.half {
+  background: linear-gradient(90deg, var(--gold) 50%, #DCCBBB 50%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
 
 .wine-privlastek {
   font-size: 11px;

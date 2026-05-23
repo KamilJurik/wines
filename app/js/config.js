@@ -20,6 +20,24 @@ function sklonujLahev(n) { return n === 1 ? 'láhev' : (n >= 2 && n <= 4) ? 'lá
 // Backward-compatible čtení viniční tratě (typo `vinacniTrat` v <=2.1)
 function ctiVinicniTrat(v) { return v.vinicniTrat || v.vinacniTrat || ''; }
 
+// Hvězdičkové hodnocení s podporou půlhvězdy (desetinné hodnoty, např. 4.5).
+// Textová varianta: plné ★ + "½" pro půlku (např. 4.5 → "★★★★½").
+function hvezdyText(h) {
+  if (!h) return '';
+  const full = Math.floor(h);
+  return '★'.repeat(full) + ((h - full) >= 0.5 ? '½' : '');
+}
+// Span varianta pro karty: 5 hvězd s třídami on/half (CSS .star.half = poloviční gold).
+function hvezdySpany(h) {
+  const val = h || 0;
+  const full = Math.floor(val);
+  const half = (val - full) >= 0.5;
+  return [1, 2, 3, 4, 5].map(i => {
+    const cls = i <= full ? ' on' : (i === full + 1 && half ? ' half' : '');
+    return `<span class="star${cls}">★</span>`;
+  }).join('');
+}
+
 // Audit log helper — používá ho admin.html, ale i jiné akce ho mohou volat
 async function auditLog(akce, cil) {
   try {
