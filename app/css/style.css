@@ -10,19 +10,19 @@
   --wine:        #D4485D;
   --wine-dark:   #7B1F2E;
   --wine-light:  #E0697A;
-  --cream:       #0E0D12;   /* page bg */
+  --cream:       #18171E;   /* page bg (tlumená uhlová, ne černá) */
   --gold:        #DCB378;
   --text:        #F2EDE3;
-  --text-light:  #A09A8E;
-  --border:      #28262F;
-  --white:       #16151B;   /* elevated surface (karty, inputy) */
-  --shadow:      0 2px 16px rgba(0,0,0,0.45);
+  --text-light:  #A8A199;
+  --border:      #35323D;
+  --white:       #211F28;   /* elevated surface (karty, inputy) */
+  --shadow:      0 2px 16px rgba(0,0,0,0.4);
 
-  --bg-elev-2:   #1D1B23;
-  --bg-elev-3:   #25232C;
-  --border-2:    #38353F;
-  --text-3:      #6B675F;
-  --inset:       #1D1B23;   /* disabled / vnořené plochy */
+  --bg-elev-2:   #2A2733;
+  --bg-elev-3:   #332F3C;
+  --border-2:    #423E4B;
+  --text-3:      #7C7785;
+  --inset:       #2A2733;   /* disabled / vnořené plochy */
 
   --cervene: #C0444F;
   --bile:    #D9BE6A;
