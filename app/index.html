@@ -8,6 +8,18 @@
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
     :root {
+      --wine:      #D4485D;
+      --wine-dark: #4A1620;
+      --gold:      #DCB378;
+      --gold-lt:   #E8C47A;
+      --cream:     #16151B;   /* form panel surface (tmavá) */
+      --text:      #F2EDE3;
+      --border:    #2E2A33;
+      --surface:   #1F1D26;   /* inputy */
+      --text-2:    #A09A8E;
+      --text-3:    #6B675F;
+    }
+    html[data-theme="light"] {
       --wine:      #722F37;
       --wine-dark: #3D1219;
       --gold:      #C9963A;
@@ -15,6 +27,9 @@
       --cream:     #F8F0E3;
       --text:      #2C1810;
       --border:    #D4C0A8;
+      --surface:   #FFFFFF;
+      --text-2:    #7A6560;
+      --text-3:    #9A8A84;
     }
 
     body {
@@ -221,7 +236,7 @@
 
     .form-heading-sub {
       font-size: 14px;
-      color: #7A6560;
+      color: var(--text-2);
       margin-bottom: 28px;
     }
 
@@ -233,7 +248,7 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.5px;
-      color: #5A4540;
+      color: var(--text-2);
       margin-bottom: 7px;
     }
 
@@ -244,7 +259,7 @@
       border-radius: 8px;
       font-size: 15px;
       color: var(--text);
-      background: white;
+      background: var(--surface);
       transition: border-color 0.2s, box-shadow 0.2s;
       font-family: inherit;
     }
@@ -277,7 +292,7 @@
 
     .divider {
       text-align: center;
-      color: #9A8A84;
+      color: var(--text-3);
       font-size: 12px;
       margin: 16px 0;
       position: relative;
@@ -359,6 +374,7 @@
       }
     }
   </style>
+  <script src="js/theme.js"></script>
 </head>
 <body>
 

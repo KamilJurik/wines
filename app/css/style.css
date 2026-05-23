@@ -3,7 +3,45 @@
    ===================== */
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
+/* ─────────────────────────────────────────────────────────────
+   TÉMA — výchozí TMAVÉ "Pocket Cellar"; světlé přes [data-theme=light]
+   ───────────────────────────────────────────────────────────── */
 :root {
+  --wine:        #D4485D;
+  --wine-dark:   #7B1F2E;
+  --wine-light:  #E0697A;
+  --cream:       #0E0D12;   /* page bg */
+  --gold:        #DCB378;
+  --text:        #F2EDE3;
+  --text-light:  #A09A8E;
+  --border:      #28262F;
+  --white:       #16151B;   /* elevated surface (karty, inputy) */
+  --shadow:      0 2px 16px rgba(0,0,0,0.45);
+
+  --bg-elev-2:   #1D1B23;
+  --bg-elev-3:   #25232C;
+  --border-2:    #38353F;
+  --text-3:      #6B675F;
+  --inset:       #1D1B23;   /* disabled / vnořené plochy */
+
+  --cervene: #C0444F;
+  --bile:    #D9BE6A;
+  --rose:    #E29CAE;
+  --sumive:  #6B92C9;
+  --oranzove:#D88E4F;
+
+  /* stavové barvy (msg, badge) */
+  --ok-bg:   rgba(125,181,138,0.13); --ok-fg:   #8FC79E; --ok-bd:   rgba(125,181,138,0.40);
+  --err-bg:  rgba(212,72,93,0.13);   --err-fg:  #E8909C; --err-bd:  rgba(212,72,93,0.40);
+  --warn-bg: rgba(220,179,120,0.14); --warn-fg: #DCB378; --warn-bd: rgba(220,179,120,0.40);
+  --info-bg: rgba(107,146,201,0.14); --info-fg: #9DB6DD; --info-bd: rgba(107,146,201,0.40);
+
+  --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --serif-italic: 'Cormorant Garamond', Georgia, serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+html[data-theme="light"] {
   --wine:        #722F37;
   --wine-dark:   #4A1A20;
   --wine-light:  #9B4D56;
@@ -15,19 +53,34 @@
   --white:       #FFFFFF;
   --shadow:      0 2px 12px rgba(114,47,55,0.12);
 
+  --bg-elev-2:   #FAF3EA;
+  --bg-elev-3:   #F3E9DC;
+  --border-2:    #D8C4B0;
+  --text-3:      #9A8580;
+  --inset:       #F8F0EA;
+
   --cervene: #8B0000;
   --bile:    #C9A84C;
   --rose:    #E06070;
   --sumive:  #5B8EA6;
   --oranzove:#E07A30;
+
+  --ok-bg:   #F0FDF4; --ok-fg:   #166534; --ok-bd:   #BBF7D0;
+  --err-bg:  #FEF2F2; --err-fg:  #991B1B; --err-bd:  #FECACA;
+  --warn-bg: #FEF3C7; --warn-fg: #92400E; --warn-bd: #FCD34D;
+  --info-bg: #EFF6FF; --info-fg: #1E40AF; --info-bd: #BFDBFE;
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--sans);
   background: var(--cream);
   color: var(--text);
   min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
+.italic { font-family: var(--serif-italic); font-style: italic; }
+.mono   { font-family: var(--mono); letter-spacing: 0; }
 
 /* =====================
    Login Page
@@ -130,7 +183,7 @@ body {
 .form-group input:disabled,
 .form-group select:disabled,
 .form-group textarea:disabled {
-  background: #F8F0EA;
+  background: var(--inset);
   color: var(--text-light);
   cursor: default;
 }
@@ -197,9 +250,9 @@ body {
   font-size: 14px;
   display: none;
 }
-.msg.error   { background: #FEF2F2; color: #991B1B; border: 1px solid #FECACA; }
-.msg.success { background: #F0FDF4; color: #166534; border: 1px solid #BBF7D0; }
-.msg.info    { background: #EFF6FF; color: #1E40AF; border: 1px solid #BFDBFE; }
+.msg.error   { background: var(--err-bg);  color: var(--err-fg);  border: 1px solid var(--err-bd); }
+.msg.success { background: var(--ok-bg);   color: var(--ok-fg);   border: 1px solid var(--ok-bd); }
+.msg.info    { background: var(--info-bg); color: var(--info-fg); border: 1px solid var(--info-bd); }
 
 /* =====================
    Divider
@@ -326,7 +379,7 @@ body {
   border: 1.5px solid var(--border);
   border-radius: 8px;
   font-size: 15px;
-  background: white;
+  background: var(--white);
   font-family: inherit;
   color: var(--text);
 }
@@ -366,7 +419,7 @@ body {
 }
 
 .wine-card {
-  background: white;
+  background: var(--white);
   border-radius: 12px;
   padding: 16px;
   box-shadow: var(--shadow);
@@ -415,10 +468,10 @@ body {
 
 .stars-row { display: flex; gap: 2px; }
 
-.star { font-size: 15px; color: #DCCBBB; }
+.star { font-size: 15px; color: var(--border-2); }
 .star.on { color: var(--gold); }
 .star.half {
-  background: linear-gradient(90deg, var(--gold) 50%, #DCCBBB 50%);
+  background: linear-gradient(90deg, var(--gold) 50%, var(--border-2) 50%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -507,7 +560,7 @@ body {
   font-size: 12px;
   cursor: pointer;
 }
-.foto-remove-btn:hover { background: #FEF2F2; }
+.foto-remove-btn:hover { background: var(--err-bg); }
 
 /* =====================
    Empty / Loading State
@@ -645,7 +698,7 @@ body {
 
 /* Search results dropdown */
 .search-dropdown {
-  background: white;
+  background: var(--white);
   border: 1.5px solid var(--border);
   border-radius: 8px;
   margin-top: 8px;
@@ -678,7 +731,7 @@ body {
 
 /* Form cards */
 .fcard {
-  background: white;
+  background: var(--white);
   border-radius: 14px;
   box-shadow: 0 2px 12px rgba(114,47,55,0.08);
   border: 1px solid var(--border);
@@ -720,7 +773,7 @@ body {
 .star-btn {
   font-size: 34px;
   cursor: pointer;
-  color: #DCCBBB;
+  color: var(--border-2);
   background: none;
   border: none;
   padding: 0;
@@ -758,7 +811,7 @@ body {
 .detail-sub   { opacity: 0.85; font-size: 15px; }
 
 .detail-card {
-  background: white;
+  background: var(--white);
   border-radius: 12px;
   padding: 16px 18px;
   margin-bottom: 14px;
@@ -948,7 +1001,7 @@ body {
   border: 1.5px solid var(--border);
   border-radius: 8px;
   font-size: 13px;
-  background: white;
+  background: var(--white);
   color: var(--text);
   cursor: pointer;
   font-family: inherit;
@@ -1043,8 +1096,8 @@ body {
   text-transform: uppercase;
   letter-spacing: .4px;
 }
-.user-status.pending  { background: #FEF3C7; color: #92400E; }
-.user-status.approved { background: #D1FAE5; color: #065F46; }
+.user-status.pending  { background: var(--warn-bg); color: var(--warn-fg); }
+.user-status.approved { background: var(--ok-bg); color: var(--ok-fg); }
 
 /* =====================
    Dashboard / Statistiky
@@ -1068,7 +1121,7 @@ body {
 .dash-toggle-btn:hover { border-color: var(--wine); color: var(--wine); }
 
 .dashboard {
-  background: white;
+  background: var(--white);
   border: 1px solid var(--border);
   border-radius: 14px;
   padding: 20px;
@@ -1203,7 +1256,7 @@ body {
 
 /* Pit nyni banner */
 .pit-nyni-banner {
-  background: linear-gradient(90deg, #FFF7ED, #FFFBEB);
+  background: var(--bg-elev-2);
   border: 1px solid #FCD34D;
   border-radius: 12px;
   padding: 14px 16px;
@@ -1298,7 +1351,7 @@ body {
 /* ── Nápověda (vino.html personal column) ── */
 .help-card {
   margin-top: 12px;
-  background: white;
+  background: var(--white);
   border: 1px solid var(--border);
   border-radius: 12px;
   overflow: hidden;
@@ -1463,7 +1516,7 @@ body {
 .wishlist-toggle-row .hint { color: var(--text-light); font-size: 12px; flex: 1; }
 
 .wine-card.is-wishlist {
-  background: linear-gradient(135deg, #FFFBEB 0%, white 100%);
+  background: linear-gradient(135deg, var(--bg-elev-2) 0%, var(--white) 100%);
   border-color: #FCD34D;
 }
 .wine-card.is-wishlist::before {
@@ -1487,7 +1540,7 @@ body {
   padding: 8px 10px;
   border: 1.5px solid var(--border);
   border-radius: 8px;
-  background: white;
+  background: var(--white);
   min-height: 42px;
   align-items: center;
   cursor: text;
