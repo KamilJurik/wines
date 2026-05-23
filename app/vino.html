@@ -268,6 +268,10 @@
                 <label for="f_trat">Viniční trať</label>
                 <input type="text" id="f_trat" placeholder="např. Nechory">
               </div>
+              <div class="form-group">
+                <label for="f_url">Odkaz (web vína / vinařství)</label>
+                <input type="url" id="f_url" placeholder="např. https://www.vinarstvi.cz">
+              </div>
             </div>
           </div><!-- /Původ -->
 
@@ -642,6 +646,7 @@
       pole('f_oblast').value     = v.vinarskaOblast    || '';
       pole('f_podoblast').value  = v.vinarskaPodoblast || '';
       pole('f_trat').value       = ctiVinicniTrat(v);
+      pole('f_url').value        = v.url          || '';
       pole('f_alkohol').value    = v.alkohol != null ? v.alkohol : '';
       pole('f_cukr').value       = v.zbytkCukr   != null ? v.zbytkCukr   : '';
       pole('f_kyseliny').value   = v.kyseliny    != null ? v.kyseliny    : '';
@@ -760,6 +765,7 @@
         vinarskaOblast:      pole('f_oblast').value.trim(),
         vinarskaPodoblast:   pole('f_podoblast').value.trim(),
         vinicniTrat:         pole('f_trat').value.trim(),
+        url:                 pole('f_url').value.trim(),
         vinacniTrat:         firebase.firestore.FieldValue.delete(), // legacy cleanup
         alkohol:             desetCislo(pole('f_alkohol').value),
         zbytkCukr:           desetCislo(pole('f_cukr').value),

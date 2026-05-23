@@ -139,6 +139,10 @@ body {
   resize: vertical;
   min-height: 90px;
 }
+#f_komentar {
+  min-height: 200px;
+  line-height: 1.5;
+}
 
 .form-hint {
   font-size: 11px;
