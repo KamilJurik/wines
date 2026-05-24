@@ -22,41 +22,57 @@
   </header>
 
   <div class="container">
-    <div class="page-header">
-      <h1 class="page-title">⚙️ Správa uživatelů</h1>
-    </div>
-
     <div id="appMsg" class="msg error"></div>
 
-    <!-- Čekající na schválení -->
-    <div class="fcard" id="cardCekajici">
-      <div class="fcard-header" style="background:linear-gradient(90deg,rgba(146,64,14,0.1),rgba(146,64,14,0.02));color:#92400E;border-bottom-color:rgba(146,64,14,0.2)">
-        <span class="fcard-icon">⏳</span> Čekají na schválení
-        <span id="badgeCekajici" style="margin-left:8px;background:#FEF3C7;color:#92400E;border-radius:20px;padding:2px 8px;font-size:12px"></span>
+    <!-- Hero -->
+    <div class="adm-hero">
+      <div class="adm-hero-info">
+        <span class="kicker" style="color:var(--gold)">Admin · zóna správce</span>
+        <h1 class="adm-h1">Lidé <em>v archivu.</em></h1>
+        <p class="adm-lead italic">Schvaluješ, kdo se může do Vinory přihlásit. Vína patří vždy jen svému majiteli.</p>
       </div>
-      <div class="fcard-body" id="listCekajici">
-        <div class="state-box" style="padding:20px"><span class="icon" style="font-size:28px">⏳</span>Načítám…</div>
-      </div>
-    </div>
-
-    <!-- Schválení uživatelé -->
-    <div class="fcard">
-      <div class="fcard-header">
-        <span class="fcard-icon">✅</span> Schválení uživatelé
-      </div>
-      <div class="fcard-body" id="listSchvaleni">
-        <div class="state-box" style="padding:20px"><span class="icon" style="font-size:28px">⏳</span>Načítám…</div>
+      <div class="adm-stat-strip">
+        <div class="adm-stat">
+          <div class="adm-stat-num num" id="statCekajici">—</div>
+          <div class="adm-stat-lbl">čekají na schválení</div>
+          <div class="adm-stat-pulse" id="statPulse" style="display:none"></div>
+        </div>
+        <div class="adm-stat"><div class="adm-stat-num num" id="statAktivni">—</div><div class="adm-stat-lbl">aktivních uživatelů</div></div>
+        <div class="adm-stat"><div class="adm-stat-num num" id="statUcty">—</div><div class="adm-stat-lbl">účtů celkem</div></div>
       </div>
     </div>
 
-    <!-- Audit log -->
-    <div class="fcard">
-      <div class="fcard-header">
-        <span class="fcard-icon">📋</span> Audit log
-        <span style="margin-left:auto;font-size:11px;font-weight:400;color:var(--text-light);text-transform:none;letter-spacing:0">posledních 50 akcí</span>
+    <!-- Čekající na schválení (priorita) -->
+    <div class="d2-card adm-pending" id="cardCekajici" style="display:none">
+      <div class="d2-card-h">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span class="adm-pulse-dot"></span>
+          <span class="kicker" style="color:var(--gold)" id="cekajiciTitul">Čekají na schválení</span>
+        </div>
+        <span style="font-size:11.5px;color:var(--text-3)" class="italic">řazeno od nejnovějšího</span>
       </div>
-      <div class="fcard-body" id="listAudit">
-        <div class="state-box" style="padding:20px"><span class="icon" style="font-size:28px">⏳</span>Načítám…</div>
+      <div id="listCekajici"></div>
+    </div>
+
+    <!-- 2 sloupce: schválení + audit -->
+    <div class="adm-body">
+      <div class="adm-col-l">
+        <div class="d2-card">
+          <div class="d2-card-h">
+            <span class="kicker">Schválení uživatelé</span>
+            <span class="italic" style="font-size:11.5px;color:var(--text-3)" id="schvaleniPocet"></span>
+          </div>
+          <div id="listSchvaleni"><div class="adm-user-meta">Načítám…</div></div>
+        </div>
+      </div>
+      <div class="adm-col-r">
+        <div class="d2-card">
+          <div class="d2-card-h">
+            <span class="kicker">Audit log</span>
+            <span class="italic" style="font-size:11.5px;color:var(--text-3)">posledních 50 akcí</span>
+          </div>
+          <div id="listAudit"><div class="adm-user-meta">Načítám…</div></div>
+        </div>
       </div>
     </div>
   </div>
@@ -97,20 +113,22 @@
           const cekajici = vsichni.filter(u => !u.schvaleno && u.email !== ADMIN_EMAIL);
           const schvaleni = vsichni.filter(u => u.schvaleno && u.email !== ADMIN_EMAIL);
 
-          // Badge
-          const badge = document.getElementById('badgeCekajici');
-          badge.textContent = cekajici.length ? cekajici.length : '';
-          badge.style.display = cekajici.length ? 'inline' : 'none';
+          // Stat strip
+          document.getElementById('statCekajici').textContent = cekajici.length;
+          document.getElementById('statAktivni').textContent = schvaleni.length;
+          document.getElementById('statUcty').textContent = vsichni.length;
+          document.getElementById('statPulse').style.display = cekajici.length ? 'block' : 'none';
 
-          // Čekající
-          document.getElementById('listCekajici').innerHTML = cekajici.length
-            ? cekajici.map(u => renderUzivatel(u, false)).join('')
-            : '<p style="font-size:14px;color:var(--text-light);padding:4px 0">Žádní uživatelé nečekají na schválení.</p>';
+          // Čekající (karta se ukáže jen když někdo čeká)
+          document.getElementById('cardCekajici').style.display = cekajici.length ? 'block' : 'none';
+          document.getElementById('cekajiciTitul').textContent = 'Čekají na schválení · ' + cekajici.length;
+          document.getElementById('listCekajici').innerHTML = cekajici.map(u => renderUzivatel(u, false)).join('');
 
           // Schválení
+          document.getElementById('schvaleniPocet').textContent = schvaleni.length || '';
           document.getElementById('listSchvaleni').innerHTML = schvaleni.length
             ? schvaleni.map(u => renderUzivatel(u, true)).join('')
-            : '<p style="font-size:14px;color:var(--text-light);padding:4px 0">Zatím žádní schválení uživatelé.</p>';
+            : '<div class="adm-user-meta" style="padding:6px 0">Zatím žádní schválení uživatelé.</div>';
 
         }, err => {
           console.error(err);
@@ -167,21 +185,27 @@
       const datum = u.datumRegistrace
         ? new Date(u.datumRegistrace.seconds * 1000).toLocaleDateString('cs-CZ')
         : '—';
+      const jm = esc(u.jmeno || u.email);
 
       const akce = schvalen
-        ? `<button class="btn btn-danger btn-sm" onclick="odebratPristup('${u.id}','${esc(u.jmeno || u.email)}')">Odebrat přístup</button>`
-        : `<button class="btn btn-primary btn-sm" onclick="schvalitUzivatele('${u.id}','${esc(u.jmeno || u.email)}')">Schválit</button>
-           <button class="btn btn-danger btn-sm" onclick="smazatUzivatele('${u.id}','${esc(u.jmeno || u.email)}')">Zamítnout</button>`;
+        ? `<button class="b b-default b-sm" style="color:var(--wine)" onclick="odebratPristup('${u.id}','${jm}')">Odebrat</button>`
+        : `<button class="b b-default b-sm" style="color:var(--wine)" onclick="smazatUzivatele('${u.id}','${jm}')">Zamítnout</button>
+           <button class="b b-primary b-sm" onclick="schvalitUzivatele('${u.id}','${jm}')">
+             <svg class="icon sm" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg> Schválit</button>`;
+
+      const status = schvalen
+        ? `<span class="adm-status approved"><span class="adm-status-dot"></span>Aktivní</span>`
+        : `<span class="adm-status pending"><span class="adm-status-dot"></span>Čeká</span>`;
 
       return `
-        <div class="user-row">
-          <div class="user-avatar">${initials}</div>
-          <div class="user-info">
-            <div class="user-name">${esc(u.jmeno || '—')}</div>
-            <div class="user-email">${esc(u.email || '—')} · registrace ${datum}</div>
+        <div class="adm-user-row${schvalen ? ' compact' : ''}">
+          <div class="adm-avatar">${initials}</div>
+          <div class="adm-user-info">
+            <div class="adm-user-name">${esc(u.jmeno || '—')}</div>
+            <div class="adm-user-meta">${esc(u.email || '—')} · registrace <strong>${datum}</strong></div>
           </div>
-          <span class="user-status ${schvalen ? 'approved' : 'pending'}">${schvalen ? 'Schválen' : 'Čeká'}</span>
-          <div style="display:flex;gap:6px;flex-shrink:0">${akce}</div>
+          ${status}
+          <div class="adm-row-actions">${akce}</div>
         </div>`;
     }
 
