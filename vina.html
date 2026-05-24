@@ -11,28 +11,88 @@
 </head>
 <body>
 
-  <header class="app-header">
-    <div class="header-brand">
-      <div class="header-brand-row">🍷 Vinora</div>
-      <div class="header-subtitle">Příběh v každé skleničce.</div>
-    </div>
-    <div class="header-right">
-      <span class="header-user" id="headerUser" onclick="window.location.href='profil.html'" title="Upravit profil"></span>
-      <span id="adminLink" style="display:none">
-        <a href="admin.html" style="color:rgba(255,255,255,0.8);font-size:13px;text-decoration:none;margin-right:4px">⚙️ Admin</a>
-      </span>
-      <button class="btn-logout" onclick="odhlasit()">Odhlásit</button>
-    </div>
-  </header>
+  <div class="shell">
+    <!-- ═══ Navigační sidebar ═══ -->
+    <aside class="sidebar">
+      <div class="sb-brand">
+        <span class="sb-brand-name">Vin<em>ora</em></span>
+        <span class="sb-brand-dot"></span>
+      </div>
 
-  <div class="page-wrap">
-    <div class="vina-layout">
+      <div class="quick-add" onclick="document.getElementById('searchInput').focus()">
+        <svg class="icon sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <span>Hledat…</span>
+      </div>
 
-      <!-- ═══════════════════════════════════════
-           LEVÝ PANEL — Dashboard + Pít nyní
-           (Na desktopu vždy viditelný, sticky)
-           ═══════════════════════════════════════ -->
-      <aside class="vina-sidebar">
+      <div class="sb-section">
+        <div class="sb-section-label">Sbírka</div>
+        <a class="sb-item active" id="navMoje" onclick="prepnoutTab('moje')">
+          <svg class="icon sm" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M9 21v-6h6v6"/></svg>
+          <span>Můj sklep</span>
+        </a>
+        <a class="sb-item" id="navWishlist" onclick="prepnoutTab('wishlist')">
+          <svg class="icon sm" viewBox="0 0 24 24"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <span>Wishlist</span>
+        </a>
+        <a class="sb-item" id="navVsechna" onclick="prepnoutTab('vsechna')" style="display:none">
+          <svg class="icon sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span>Všechna vína</span>
+        </a>
+      </div>
+
+      <div class="sb-section">
+        <div class="sb-section-label">Pohledy</div>
+        <a class="sb-item" onclick="skrolNa('dashboardPanel')">
+          <svg class="icon sm" viewBox="0 0 24 24"><path d="M3 12h4l3-9 4 18 3-9h4"/></svg>
+          <span>Statistika</span>
+        </a>
+        <a class="sb-item" onclick="skrolNa('mapSection')">
+          <svg class="icon sm" viewBox="0 0 24 24"><path d="M12 22s-8-7.58-8-13a8 8 0 0 1 16 0c0 5.42-8 13-8 13z"/><circle cx="12" cy="9" r="2.5"/></svg>
+          <span>Mapa</span>
+        </a>
+        <a class="sb-item" onclick="skrolNa('timelineSection')">
+          <svg class="icon sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <span>Degustace</span>
+        </a>
+      </div>
+
+      <div class="sb-section" id="navSpravaSection" style="display:none">
+        <div class="sb-section-label">Správa</div>
+        <a class="sb-item" href="admin.html">
+          <svg class="icon sm" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><circle cx="17" cy="7" r="3"/></svg>
+          <span>Uživatelé</span>
+        </a>
+      </div>
+
+      <div class="sb-foot">
+        <a class="sb-avatar" id="sbAvatar" href="profil.html" title="Profil">·</a>
+        <div style="flex:1;min-width:0">
+          <div class="sb-user-name" id="headerUser"></div>
+          <a class="sb-user-role" href="profil.html">Upravit profil</a>
+        </div>
+        <button class="icon-logout" onclick="odhlasit()" title="Odhlásit se">
+          <svg class="icon sm" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ═══ Hlavní oblast ═══ -->
+    <main class="main">
+      <div class="page-head">
+        <div>
+          <div class="title" id="greetTitle">Vinný sklep</div>
+          <div class="sub" id="greetSub"></div>
+        </div>
+        <div class="page-head-actions">
+          <button class="b b-default b-sm" id="filtersToggle" onclick="prepnoutFiltry()">
+            <svg class="icon sm" viewBox="0 0 24 24"><path d="M3 6h18M6 12h12M10 18h4"/></svg> Filtry
+          </button>
+          <button class="b b-primary b-sm" onclick="pridatVino()">
+            <svg class="icon sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Přidat víno
+          </button>
+        </div>
+      </div>
+
 
         <!-- Banner: vína vhodná k pití hned -->
         <div id="pitNyniBanner" class="pit-nyni-banner" style="display:none">
@@ -102,24 +162,29 @@
           </div>
         </div>
 
-      </aside>
+      <!-- ═══ Seznam vín ═══ -->
+      <div class="list-section">
+        <div class="list-toolbar">
+          <div class="seg">
+            <button class="active" id="tabMoje"     onclick="prepnoutTab('moje')">Můj sklep</button>
+            <button                id="tabWishlist" onclick="prepnoutTab('wishlist')">Wishlist</button>
+            <button                id="tabVsechna"  onclick="prepnoutTab('vsechna')" style="display:none">Všechna</button>
+          </div>
+          <div class="spacer"></div>
+          <div class="view-toggle">
+            <button id="viewRows" class="active" onclick="prepnoutView('rows')" title="Řádky">
+              <svg class="icon sm" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+            </button>
+            <button id="viewCards" onclick="prepnoutView('cards')" title="Karty">
+              <svg class="icon sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+            </button>
+          </div>
+        </div>
 
-      <!-- ═══════════════════════════════════════
-           PRAVÁ ČÁST — Hledání, filtry, vína
-           ═══════════════════════════════════════ -->
-      <div class="vina-main">
-
-        <!-- Vyhledávací lišta -->
+        <!-- Vyhledávání -->
         <div class="search-bar">
           <input type="text" class="search-input" id="searchInput"
-                 placeholder="Hledat víno…" oninput="zobrazitVina()">
-          <button class="filters-toggle" id="filtersToggle" onclick="prepnoutFiltry()">
-            <span>⚙</span> Filtry
-          </button>
-          <!-- Zobrazí se jen na mobilu (CSS .dash-mobile-toggle) -->
-          <button class="dash-toggle-btn dash-mobile-toggle" id="dashToggleBtn" onclick="prepnoutDashboard()">
-            📊 <span class="dash-lbl">Statistiky</span>
-          </button>
+                 placeholder="Hledat ve sbírce…" oninput="zobrazitVina()">
         </div>
 
         <!-- Rozšířené filtry -->
@@ -165,12 +230,6 @@
           </div>
         </div>
 
-        <div class="tabs">
-          <button class="tab active" id="tabMoje"     onclick="prepnoutTab('moje')">Můj sklep</button>
-          <button class="tab"        id="tabWishlist" onclick="prepnoutTab('wishlist')">🌟 Wishlist</button>
-          <button class="tab"        id="tabVsechna"  onclick="prepnoutTab('vsechna')">Všechna vína</button>
-        </div>
-
         <div id="loadingState" class="state-box"><span class="icon">⏳</span>Načítám vína…</div>
         <div id="emptyState" class="state-box" style="display:none">
           <span class="icon">🍾</span>
@@ -178,9 +237,9 @@
         </div>
         <div id="winesGrid" class="wines-grid"></div>
 
-      </div><!-- /vina-main -->
-    </div><!-- /vina-layout -->
-  </div><!-- /page-wrap -->
+      </div><!-- /list-section -->
+    </main>
+  </div><!-- /shell -->
 
   <button class="fab" id="fabBtn" onclick="pridatVino()" title="Přidat víno">+</button>
 
@@ -234,18 +293,29 @@
         } else if (!snap.data().schvaleno) {
           await db.collection('uzivatele').doc(user.uid).update({ schvaleno: true });
         }
-        document.getElementById('adminLink').style.display = 'inline';
         jeAdmin = true;
       }
 
       aktualniUser = user;
-      document.getElementById('headerUser').textContent = user.displayName || user.email;
+      const jmeno = user.displayName || user.email;
+      document.getElementById('headerUser').textContent = jmeno;
+      document.getElementById('sbAvatar').textContent = (jmeno || '?').trim().charAt(0).toUpperCase();
 
-      // Tab „Všechna vína" jen pro správce; běžný uživatel vidí jen svá.
-      const tabV = document.getElementById('tabVsechna');
-      if (tabV) {
-        tabV.style.display = jeAdmin ? '' : 'none';
-        tabV.textContent = '👑 Všechna vína';
+      // Pozdrav podle denní doby + datum
+      const ted = new Date();
+      const h = ted.getHours();
+      const cast = h < 9 ? 'Dobré ráno' : h < 18 ? 'Dobrý den' : 'Dobrý večer';
+      const krestni = (user.displayName || '').trim().split(' ')[0] || '';
+      document.getElementById('greetTitle').textContent = cast + (krestni ? ', ' + krestni + '.' : '.');
+      document.getElementById('greetSub').textContent =
+        ted.toLocaleDateString('cs-CZ', { weekday: 'long', day: 'numeric', month: 'long' });
+
+      // Admin: sekce Správa + „Všechna vína" (sidebar i seg)
+      if (jeAdmin) {
+        document.getElementById('navSpravaSection').style.display = '';
+        document.getElementById('navVsechna').style.display = '';
+        const tabV = document.getElementById('tabVsechna');
+        if (tabV) tabV.style.display = '';
       }
       nacistVina();
     });
@@ -368,8 +438,36 @@
         empty.style.display = 'block';
       } else {
         empty.style.display = 'none';
-        grid.innerHTML = seznam.map(kartaHtml).join('');
+        document.getElementById('viewRows').classList.toggle('active', viewMode === 'rows');
+        document.getElementById('viewCards').classList.toggle('active', viewMode === 'cards');
+        if (viewMode === 'cards') {
+          grid.className = 'wines-grid';
+          grid.innerHTML = seznam.map(kartaHtml).join('');
+        } else {
+          grid.className = 'wine-list';
+          grid.innerHTML = seznam.map(rowHtml).join('');
+        }
       }
+    }
+
+    // ── Řádek vína (kompaktní zobrazení) ──────────────────────
+    function rowHtml(v) {
+      const dotCls = barvaTridaNazev(v.barva);
+      const metaParts = [v.vinarstvi, v.odruda, v.zemePouvodu, v.alkohol != null ? v.alkohol + ' %' : ''].filter(Boolean).join(' · ');
+      const umisteni = formatUmisteni(v);
+      const stars = v.hodnoceni ? hvezdyText(v.hodnoceni) : '';
+      const lahve = (v.pocetLahvi || 0) > 0 ? v.pocetLahvi + '×' : '';
+      const owner = aktualniTab === 'vsechna' ? `<span class="wr-owner">👤 ${esc(v.uzivatelJmeno || '—')}</span>` : '';
+      return `<a class="wine-row${v.wishlist ? ' is-wishlist' : ''}" href="vino.html?id=${v.id}">
+        <span class="wr-dot ${dotCls}"></span>
+        <span class="wr-name">
+          <span class="wr-title">${esc(v.nazev || 'Bez názvu')}${v.rocnik ? ` <span class="wr-rocnik">${v.rocnik}</span>` : ''}</span>
+          <span class="wr-meta">${esc(metaParts)}${umisteni ? ` · 📍 ${esc(umisteni)}` : ''}</span>
+        </span>
+        <span class="wr-stars">${stars}</span>
+        <span class="wr-lahve">${lahve}</span>
+        ${owner}
+      </a>`;
     }
 
     function kartaHtml(v) {
@@ -706,6 +804,27 @@
       document.getElementById('tabMoje').classList.toggle('active',     tab === 'moje');
       document.getElementById('tabWishlist').classList.toggle('active', tab === 'wishlist');
       document.getElementById('tabVsechna').classList.toggle('active',  tab === 'vsechna');
+      // sidebar nav
+      document.getElementById('navMoje').classList.toggle('active',     tab === 'moje');
+      document.getElementById('navWishlist').classList.toggle('active', tab === 'wishlist');
+      document.getElementById('navVsechna').classList.toggle('active',  tab === 'vsechna');
+      zobrazitVina();
+    }
+
+    // Plynulý skrol na sekci (sidebar Pohledy)
+    function skrolNa(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // Přepínač zobrazení seznam/karty (uloží preferenci)
+    let viewMode = 'rows';
+    try { if (localStorage.getItem('vinora-view') === 'cards') viewMode = 'cards'; } catch (e) {}
+    function prepnoutView(m) {
+      viewMode = m === 'cards' ? 'cards' : 'rows';
+      try { localStorage.setItem('vinora-view', viewMode); } catch (e) {}
+      document.getElementById('viewRows').classList.toggle('active', viewMode === 'rows');
+      document.getElementById('viewCards').classList.toggle('active', viewMode === 'cards');
       zobrazitVina();
     }
 
