@@ -429,8 +429,12 @@
           zobrazMsg(msg, 'Tento e-mail už má účet s heslem — přihlas se e-mailem a heslem.');
         } else if (err.code === 'auth/popup-blocked') {
           zobrazMsg(msg, 'Prohlížeč zablokoval okno Google. Povol vyskakovací okna a zkus to znovu.');
+        } else if (err.code === 'auth/unauthorized-domain') {
+          zobrazMsg(msg, 'Doména vinora.cz není v Authorized domains (Firebase → Authentication → Settings).');
+        } else if (err.code === 'auth/operation-not-allowed') {
+          zobrazMsg(msg, 'Google přihlášení není zapnuté ve Firebase Console (Sign-in method).');
         } else {
-          zobrazMsg(msg, 'Přihlášení přes Google selhalo: ' + (prevestChybu(err.code) || err.message));
+          zobrazMsg(msg, 'Google selhalo — kód: ' + (err.code || '?') + ' · ' + (err.message || ''));
         }
       }
     }
