@@ -216,6 +216,7 @@
           <span id="emptyText"></span>
         </div>
         <div id="winesGrid" class="wines-grid"></div>
+        <div class="pager" id="pager" style="display:none"></div>
 
       </div><!-- /list-section -->
     </main>
@@ -240,6 +241,10 @@
     let aktualniTab  = 'moje';   // 'moje' | 'wishlist' | 'vsechna'
     let aktualniUser = null;
     let jeAdmin      = false;    // správce vidí všechna vína (read-only)
+    let posledniVypis = [];      // poslední odfiltrovaný seznam (pro stránkování)
+    let page = 1;
+    let pageSize = 20;           // 0 = vše
+    (function () { try { const s = localStorage.getItem('vinora-pagesize'); if (s !== null) { const n = parseInt(s, 10); if (!isNaN(n)) pageSize = n; } } catch (e) {} })();
     let filtrySviditelne = false;
     let dashViditelny = false;
     let unsubVina    = null;     // unsubscribe pro onSnapshot — fix memory leaku
@@ -414,6 +419,7 @@
 
       if (seznam.length === 0) {
         grid.innerHTML = '';
+        document.getElementById('pager').style.display = 'none';
         document.getElementById('emptyText').textContent =
           (hledani || maNekteriFiltry)
             ? 'Žádné výsledky — zkuste upravit filtry.'
@@ -425,16 +431,61 @@
         empty.style.display = 'block';
       } else {
         empty.style.display = 'none';
-        document.getElementById('viewRows').classList.toggle('active', viewMode === 'rows');
-        document.getElementById('viewCards').classList.toggle('active', viewMode === 'cards');
-        if (viewMode === 'cards') {
-          grid.className = 'wines-grid';
-          grid.innerHTML = seznam.map(kartaHtml).join('');
-        } else {
-          grid.className = 'wine-list';
-          grid.innerHTML = seznam.map(rowHtml).join('');
-        }
+        posledniVypis = seznam;
+        page = 1;
+        vykreslitStranku();
       }
+    }
+
+    // ── Stránkování ───────────────────────────────────────────
+    function vykreslitStranku() {
+      const seznam = posledniVypis;
+      const grid = document.getElementById('winesGrid');
+      const total = seznam.length;
+      const size = pageSize > 0 ? pageSize : total;
+      const pages = Math.max(1, Math.ceil(total / size));
+      if (page > pages) page = pages;
+      if (page < 1) page = 1;
+      const start = (page - 1) * size;
+      const slice = seznam.slice(start, start + size);
+
+      document.getElementById('viewRows').classList.toggle('active', viewMode === 'rows');
+      document.getElementById('viewCards').classList.toggle('active', viewMode === 'cards');
+      if (viewMode === 'cards') {
+        grid.className = 'wines-grid';
+        grid.innerHTML = slice.map(kartaHtml).join('');
+      } else {
+        grid.className = 'wine-list';
+        grid.innerHTML = slice.map(rowHtml).join('');
+      }
+
+      const pager = document.getElementById('pager');
+      pager.style.display = 'flex';
+      pager.innerHTML =
+        `<div class="pager-size">Na stránku
+           <select id="pageSizeSel" onchange="zmenitVelikost(this.value)">
+             <option value="20">20</option><option value="50">50</option>
+             <option value="100">100</option><option value="0">vše</option>
+           </select></div>
+         <div class="pager-info">${start + 1}–${start + slice.length} z ${total}</div>
+         <div class="pager-nav">
+           <button ${page <= 1 ? 'disabled' : ''} onclick="naStranku(${page - 1})" title="Předchozí">‹</button>
+           <span>${page} / ${pages}</span>
+           <button ${page >= pages ? 'disabled' : ''} onclick="naStranku(${page + 1})" title="Další">›</button>
+         </div>`;
+      document.getElementById('pageSizeSel').value = String(pageSize);
+    }
+
+    function naStranku(p) {
+      page = p;
+      vykreslitStranku();
+      document.querySelector('.list-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    function zmenitVelikost(v) {
+      pageSize = parseInt(v, 10) || 0;
+      try { localStorage.setItem('vinora-pagesize', String(pageSize)); } catch (e) {}
+      page = 1;
+      vykreslitStranku();
     }
 
     // ── Řádek vína (kompaktní zobrazení) ──────────────────────
@@ -821,7 +872,7 @@
       try { localStorage.setItem('vinora-view', viewMode); } catch (e) {}
       document.getElementById('viewRows').classList.toggle('active', viewMode === 'rows');
       document.getElementById('viewCards').classList.toggle('active', viewMode === 'cards');
-      zobrazitVina();
+      if (posledniVypis.length) vykreslitStranku(); else zobrazitVina();
     }
 
     function pridatVino() {
