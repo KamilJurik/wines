@@ -1867,6 +1867,9 @@ body {
 
 /* Wordmark Vin·ora — „ora" v Cormorant kurzívě (wrapuje theme.js) */
 .header-brand-row, .form-logo-text, .sb-brand-name { font-weight: 600; letter-spacing: -0.02em; }
+/* wordmark se po rozdělení na „Vin" + „ora" nesmí roztrhnout flex-gapem */
+.header-brand-row { gap: 0; }
+.header-brand-row .wordmark-ora { margin-left: 0; }
 .wordmark-ora {
   font-family: var(--serif-italic);
   font-style: italic;
