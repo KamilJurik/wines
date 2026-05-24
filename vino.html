@@ -928,6 +928,7 @@
       data.pozB          = _uId ? pole('f_pozB').value.trim() : '';
 
       try {
+        const _staryStav = vinoId ? aktualniVino : null;  // pro deltu souhrnu
         // Foto handling — base64 přímo ve Firestore (Spark plan)
         if (vinoId) {
           // Editace
@@ -968,6 +969,12 @@
           const fresh = await db.collection('vina').doc(vinoId).get();
           if (fresh.exists) { aktualniVino = { id: vinoId, ...fresh.data() }; vykreslitHero(aktualniVino); }
         } catch (e) { console.warn(e); }
+
+        // Souhrn (agregace) — odečti starý stav, přičti nový (best-effort)
+        try {
+          const _owner = (aktualniVino && aktualniVino.userId) || aktualniUser.uid;
+          aktualizujSouhrn(_staryStav, aktualniVino || data, _owner);
+        } catch (e) { console.warn('souhrn po uložení selhal:', e); }
 
         btn.disabled = false;
         btn.textContent = 'Uložit změny';
@@ -1041,7 +1048,10 @@
     async function smazat() {
       if (!confirm('Opravdu smazat toto víno? Akci nelze vrátit.')) return;
       try {
+        const _staryStav = aktualniVino;
+        const _owner = (aktualniVino && aktualniVino.userId) || aktualniUser.uid;
         await db.collection('vina').doc(vinoId).delete();
+        try { aktualizujSouhrn(_staryStav, null, _owner); } catch (e) { console.warn('souhrn po smazání selhal:', e); }
         window.location.href = 'vina.html';
       } catch (err) {
         console.error(err);
@@ -1869,7 +1879,18 @@ Pokud něco není na etiketě vidět, vynechej to (ne null, prostě nezahrň pol
           if (komentar)           updateData.komentar  = komentar;
           updateData.datumDegustace = new Date().toISOString().slice(0, 10);
         }
+        const _staryStav = aktualniVino ? { ...aktualniVino } : null;
         await db.collection('vina').doc(vinoId).update(updateData);
+
+        // Souhrn — promítni snížení stavu (a případné nové hodnocení) do agregace
+        try {
+          if (_staryStav) {
+            const _novyStav = { ...aktualniVino, ...updateData };
+            const _owner = aktualniVino.userId || aktualniUser.uid;
+            aktualniVino = _novyStav;
+            aktualizujSouhrn(_staryStav, _novyStav, _owner);
+          }
+        } catch (e) { console.warn('souhrn po otevření selhal:', e); }
 
         // 2) Záznam do degustace (historie)
         await db.collection('degustace').add({

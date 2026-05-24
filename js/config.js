@@ -22,6 +22,49 @@ db.enablePersistence({ synchronizeTabs: true }).catch(function (err) {
 const APP_VERSION = '3.0';
 const ADMIN_EMAIL = 'kamil.jurik@easyportal365.com';
 
+// ── Souhrnný dokument (agregace na uživatele) ───────────────
+// Drží počty/rozpady, ať dashboard nemusí číst všechna vína.
+// Pokrývá VLASTNÍ vína mimo wishlist. Údržba je best-effort (nikdy neshodí uložení).
+function _souhrnBump(s, mapName, key, sign) {
+  if (key === null || key === undefined || key === '') return;
+  key = String(key);
+  if (!s[mapName]) s[mapName] = {};
+  s[mapName][key] = (s[mapName][key] || 0) + sign;
+  if (s[mapName][key] <= 0) delete s[mapName][key];
+}
+function _souhrnApply(s, w, sign) {
+  if (!w || w.wishlist) return;           // wishlist se do souhrnu nepočítá
+  s.pocet = (s.pocet || 0) + sign;
+  const lahvi = Number(w.pocetLahvi) || 0;
+  s.pocetLahvi = (s.pocetLahvi || 0) + sign * lahvi;
+  if (w.cena && lahvi) s.hodnota = (s.hodnota || 0) + sign * (Number(w.cena) || 0) * lahvi;
+  _souhrnBump(s, 'byBarva', w.barva, sign);
+  _souhrnBump(s, 'byRocnik', w.rocnik, sign);
+  _souhrnBump(s, 'byZeme', w.zemePouvodu, sign);
+  _souhrnBump(s, 'byOdruda', w.odruda, sign);
+  if (w.hodnoceni) {
+    _souhrnBump(s, 'byHodnoceni', Math.round(w.hodnoceni), sign);
+    s.sumHodnoceni = (s.sumHodnoceni || 0) + sign * Number(w.hodnoceni);
+    s.pocetHodnocenych = (s.pocetHodnocenych || 0) + sign;
+  }
+}
+// Aktualizuj souhrn vlastníka: odečti stará data vína, přičti nová (null = přidání/smazání).
+async function aktualizujSouhrn(stareVino, noveVino, ownerUid) {
+  try {
+    const uid = ownerUid || (auth.currentUser && auth.currentUser.uid);
+    if (!uid) return;
+    const ref = db.collection('souhrn').doc(uid);
+    await db.runTransaction(async (tx) => {
+      const snap = await tx.get(ref);
+      const s = snap.exists ? snap.data() : { pocet: 0, pocetLahvi: 0, hodnota: 0, sumHodnoceni: 0, pocetHodnocenych: 0, byBarva: {}, byRocnik: {}, byZeme: {}, byOdruda: {}, byHodnoceni: {} };
+      _souhrnApply(s, stareVino, -1);
+      _souhrnApply(s, noveVino, +1);
+      s.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
+      tx.set(ref, s);
+    });
+  } catch (e) { console.warn('souhrn (best-effort) selhal:', e && e.code); }
+}
+
 // Helpers ──────────────────────────────────────────────
 function sklonujLahev(n) { return n === 1 ? 'láhev' : (n >= 2 && n <= 4) ? 'láhve' : 'lahví'; }
 

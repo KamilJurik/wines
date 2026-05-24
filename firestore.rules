@@ -66,6 +66,14 @@ service cloud.firestore {
       allow delete: if isApproved() && isOwner(resource);
     }
 
+    // ───── souhrn ──────────────────────────────────────────────
+    // Předpočítané agregace na uživatele (1 doc = dashboard bez čtení všech vín).
+    // Vlastní RW; admin čte (přehled cizích). ID dokumentu = uid uživatele.
+    match /souhrn/{uid} {
+      allow read:        if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow write:       if isSignedIn() && (request.auth.uid == uid || isAdmin());
+    }
+
     // ───── uloziste ────────────────────────────────────────────
     // Fyzická úložiště (vinotéka / sklep). Každý vidí/spravuje jen svá; admin čte.
     match /uloziste/{id} {
