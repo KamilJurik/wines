@@ -2064,9 +2064,10 @@ html:not([data-theme="light"]) .similar-wine-meta {
 .bento-hero     { grid-column: span 12; }
 .bento-strip    { grid-column: span 12; }
 .bento-chart    { grid-column: span 4; }
-.bento-top      { grid-column: span 6; }
-.bento-timeline { grid-column: span 6; }
-.bento-map      { grid-column: span 12; }
+.bento-top      { grid-column: span 4; }
+.bento-years    { grid-column: span 6; }
+.bento-map      { grid-column: span 6; }
+.bento-timeline { grid-column: span 12; }
 
 /* statistiky — vodorovný pruh */
 .stat-strip { display: flex; flex-wrap: wrap; gap: 16px 0; }
@@ -2078,21 +2079,22 @@ html:not([data-theme="light"]) .similar-wine-meta {
 .stat-sub { font-size: 11px; color: var(--text-light); margin-top: 4px; }
 
 /* grafy — sjednocená výška, vyšší přetečení se scrolluje */
-.bento-chart > div[id^="chart"] { max-height: 230px; overflow-y: auto; }
+.bento-chart > div[id^="chart"] { max-height: 220px; overflow-y: auto; }
+.bento-years > div[id^="chart"] { max-height: none; }
 
 .bento .pit-nyni-item { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--text); text-decoration: none; }
 .bento .pit-nyni-item:last-child { border-bottom: none; }
 .bento .pit-nyni-info { color: var(--text-light); font-family: var(--mono); font-size: 11px; white-space: nowrap; }
 
-#originsMap { height: 240px; border-radius: var(--r-sm); overflow: hidden; }
+#originsMap { height: 300px; border-radius: var(--r-sm); overflow: hidden; }
 
 @media (max-width: 900px) {
   .bento { grid-template-columns: repeat(2, 1fr); }
-  .bento-hero, .bento-strip, .bento-top, .bento-timeline, .bento-map { grid-column: span 2; }
-  .bento-chart { grid-column: span 1; }
+  .bento-hero, .bento-strip, .bento-years, .bento-map, .bento-timeline { grid-column: span 2; }
+  .bento-chart, .bento-top { grid-column: span 1; }
 }
 @media (max-width: 560px) {
   .bento { grid-template-columns: 1fr; }
-  .bento-hero, .bento-strip, .bento-chart, .bento-top, .bento-timeline, .bento-map { grid-column: span 1; }
+  .bento-hero, .bento-strip, .bento-chart, .bento-top, .bento-years, .bento-map, .bento-timeline { grid-column: span 1; }
   .stat-strip .stat-cell { border-left: none; padding: 2px 0; min-width: 45%; }
 }

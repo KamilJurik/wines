@@ -118,24 +118,22 @@
             </div>
           </div>
 
-          <!-- Grafy -->
+          <!-- Řada tří: Hodnocení · Barva · Nejlépe hodnocená -->
           <div class="card bento-chart"><div class="card-h-label">Hodnocení</div><div id="chartHodnoceni"></div></div>
           <div class="card bento-chart"><div class="card-h-label">Barva vína</div><div id="chartBarvy"></div></div>
-          <div class="card bento-chart"><div class="card-h-label">Ročníky</div><div id="chartRocniky"></div></div>
-
-          <!-- Nejlépe hodnocená -->
           <div class="card bento-top"><div class="card-h-label">⭐ Nejlépe hodnocená</div><div id="nejlepsiVina"></div></div>
 
-          <!-- Nedávno otevřené -->
-          <div class="card bento-timeline" id="timelineSection" style="display:none">
-            <div class="card-h-label">📅 Nedávno otevřené</div>
-            <div class="timeline-list" id="timelineList"></div>
-          </div>
-
-          <!-- Mapa původu -->
+          <!-- Řada dvou: Ročníky · Mapa -->
+          <div class="card bento-years"><div class="card-h-label">Ročníky</div><div id="chartRocniky"></div></div>
           <div class="card bento-map map-card" id="mapSection" style="display:none">
             <div class="card-h-label" style="padding-bottom:8px">🗺️ Mapa původu</div>
             <div id="originsMap"></div>
+          </div>
+
+          <!-- Nedávno otevřené (celá šířka, když jsou degustace) -->
+          <div class="card bento-timeline" id="timelineSection" style="display:none">
+            <div class="card-h-label">📅 Nedávno otevřené</div>
+            <div class="timeline-list" id="timelineList"></div>
           </div>
         </div>
 
