@@ -266,6 +266,10 @@
                 <input type="text" id="f_podoblast" placeholder="např. Slovácká">
               </div>
               <div class="form-group">
+                <label for="f_obec">Obec</label>
+                <input type="text" id="f_obec" placeholder="např. Velké Bílovice">
+              </div>
+              <div class="form-group">
                 <label for="f_trat">Viniční trať</label>
                 <input type="text" id="f_trat" placeholder="např. Nechory">
               </div>
@@ -704,6 +708,7 @@
       pole('f_zeme').value       = v.zemePouvodu  || '';
       pole('f_oblast').value     = v.vinarskaOblast    || '';
       pole('f_podoblast').value  = v.vinarskaPodoblast || '';
+      pole('f_obec').value       = v.obec || '';
       pole('f_trat').value       = ctiVinicniTrat(v);
       pole('f_url').value        = v.url          || '';
       pole('f_alkohol').value    = v.alkohol != null ? v.alkohol : '';
@@ -841,6 +846,7 @@
         zemePouvodu:         pole('f_zeme').value.trim(),
         vinarskaOblast:      pole('f_oblast').value.trim(),
         vinarskaPodoblast:   pole('f_podoblast').value.trim(),
+        obec:                pole('f_obec').value.trim(),
         vinicniTrat:         pole('f_trat').value.trim(),
         url:                 pole('f_url').value.trim(),
         vinacniTrat:         firebase.firestore.FieldValue.delete(), // legacy cleanup
