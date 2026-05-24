@@ -2064,10 +2064,27 @@ html:not([data-theme="light"]) .similar-wine-meta {
 .bento-hero     { grid-column: span 12; }
 .bento-strip    { grid-column: span 12; }
 .bento-chart    { grid-column: span 4; }
-.bento-top      { grid-column: span 4; }
+.bento-top      { grid-column: span 6; }
 .bento-years    { grid-column: span 6; }
 .bento-map      { grid-column: span 6; }
 .bento-timeline { grid-column: span 12; }
+
+/* Grafy-filtry v levém menu */
+.sb-filter .sb-section-label { margin-bottom: 4px; }
+.fbars { display: flex; flex-direction: column; gap: 1px; }
+.fbars-scroll { max-height: 156px; overflow-y: auto; }
+.fbar { display: grid; grid-template-columns: 58px 1fr 24px; align-items: center; gap: 7px; padding: 3px 7px; border-radius: 5px; cursor: pointer; }
+.fbar:hover { background: var(--white); }
+.fbar.on { background: var(--wine-soft); }
+.fbar-lbl { font-size: 11px; color: var(--text-light); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fbar.on .fbar-lbl { color: var(--text); font-weight: 600; }
+.fbar-track { height: 11px; background: var(--bg-elev-2); border-radius: 3px; overflow: hidden; }
+.fbar-fill { display: block; height: 100%; background: var(--wine); }
+.fbar-fill.cervene { background: var(--cervene); } .fbar-fill.bile { background: var(--bile); }
+.fbar-fill.rose { background: var(--rose); } .fbar-fill.sumive { background: var(--sumive); } .fbar-fill.oranzove { background: var(--oranzove); }
+.fbar.on .fbar-fill { background: var(--gold); }
+.fbar-cnt { font-family: var(--mono); font-size: 10px; color: var(--text-3); text-align: right; }
+.cdot { display: none; }
 
 /* statistiky — vodorovný pruh */
 .stat-strip { display: flex; flex-wrap: wrap; gap: 16px 0; }

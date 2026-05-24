@@ -40,6 +40,20 @@
         </a>
       </div>
 
+      <!-- Grafy-filtry: klik filtruje výpis vín -->
+      <div class="sb-filter">
+        <div class="sb-section-label">Hodnocení</div>
+        <div id="chartHodnoceni" class="fbars"></div>
+      </div>
+      <div class="sb-filter">
+        <div class="sb-section-label">Barva</div>
+        <div id="chartBarvy" class="fbars"></div>
+      </div>
+      <div class="sb-filter">
+        <div class="sb-section-label">Ročník</div>
+        <div id="chartRocniky" class="fbars fbars-scroll"></div>
+      </div>
+
       <div class="sb-section">
         <div class="sb-section-label">Pohledy</div>
         <a class="sb-item" onclick="skrolNa('dashboardPanel')">
@@ -118,13 +132,8 @@
             </div>
           </div>
 
-          <!-- Řada tří: Hodnocení · Barva · Nejlépe hodnocená -->
-          <div class="card bento-chart"><div class="card-h-label">Hodnocení</div><div id="chartHodnoceni"></div></div>
-          <div class="card bento-chart"><div class="card-h-label">Barva vína</div><div id="chartBarvy"></div></div>
+          <!-- Nejlépe hodnocená · Mapa (grafy jsou v levém menu jako filtry) -->
           <div class="card bento-top"><div class="card-h-label">⭐ Nejlépe hodnocená</div><div id="nejlepsiVina"></div></div>
-
-          <!-- Řada dvou: Ročníky · Mapa -->
-          <div class="card bento-years"><div class="card-h-label">Ročníky</div><div id="chartRocniky"></div></div>
           <div class="card bento-map map-card" id="mapSection" style="display:none">
             <div class="card-h-label" style="padding-bottom:8px">🗺️ Mapa původu</div>
             <div id="originsMap"></div>
@@ -367,6 +376,9 @@
         seznam = seznam.filter(v => !v.wishlist);
       }
 
+      // Dashboard (přehled + grafy-filtry) počítá z celého tabu, ne z odfiltrovaného výpisu
+      const base = seznam.slice();
+
       if (hledani) {
         seznam = seznam.filter(v =>
           hledatV(v.nazev,             hledani) ||
@@ -398,7 +410,7 @@
       const empty = document.getElementById('emptyState');
       const maNekteriFiltry = fBarva || fHodnoceni || fRocnik || fZeme || fPrivlastek || fTag;
 
-      aktualizovatDashboard(seznam);
+      aktualizovatDashboard(base);
 
       if (seznam.length === 0) {
         grid.innerHTML = '';
@@ -556,14 +568,15 @@
         valueCard.style.display = 'none';
       }
 
-      // Hodnocení
+      // Hodnocení — klikací filtr (≥ zvolené)
+      const curH = document.getElementById('fHodnoceni').value;
       const maxH = Math.max(...[1,2,3,4,5].map(r => seznam.filter(v => Math.round(v.hodnoceni) === r).length), 1);
       document.getElementById('chartHodnoceni').innerHTML = [5,4,3,2,1].map(r => {
         const c = seznam.filter(v => Math.round(v.hodnoceni) === r).length;
-        return `<div class="chart-bar-row">
-          <div class="chart-bar-label">${'★'.repeat(r)}</div>
-          <div class="chart-bar-track"><div class="chart-bar-fill" style="width:${Math.round(c/maxH*100)}%"></div></div>
-          <div class="chart-bar-count">${c}</div></div>`;
+        return `<div class="fbar${curH === String(r) ? ' on' : ''}" onclick="filtrZGrafu('fHodnoceni','${r}')">
+          <span class="fbar-lbl">${r}★</span>
+          <span class="fbar-track"><span class="fbar-fill" style="width:${Math.round(c/maxH*100)}%"></span></span>
+          <span class="fbar-cnt">${c}</span></div>`;
       }).join('');
 
       // Barvy (vč. šumivých)
@@ -574,28 +587,29 @@
         { k: 'oranžové', cls: 'oranzove',lbl: 'Oranžové' },
         { k: 'šumivé',   cls: 'sumive',  lbl: 'Šumivé' },
       ];
+      const curB = document.getElementById('fBarva').value;
       const maxB = Math.max(...bDef.map(b => seznam.filter(v => v.barva === b.k).length), 1);
       document.getElementById('chartBarvy').innerHTML = bDef
         .filter(b => seznam.some(v => v.barva === b.k))
         .map(b => {
           const c = seznam.filter(v => v.barva === b.k).length;
-          return `<div class="chart-bar-row">
-            <div class="chart-bar-label">${b.lbl}</div>
-            <div class="chart-bar-track"><div class="chart-bar-fill ${b.cls}" style="width:${Math.round(c/maxB*100)}%"></div></div>
-            <div class="chart-bar-count">${c}</div></div>`;
+          return `<div class="fbar${curB === b.k ? ' on' : ''}" onclick="filtrZGrafu('fBarva','${b.k}')">
+            <span class="fbar-lbl"><span class="cdot ${b.cls}"></span>${b.lbl}</span>
+            <span class="fbar-track"><span class="fbar-fill ${b.cls}" style="width:${Math.round(c/maxB*100)}%"></span></span>
+            <span class="fbar-cnt">${c}</span></div>`;
         }).join('') || '<div style="font-size:11px;color:var(--text-light)">Žádná data</div>';
 
-      // Ročníky
-      const rokySDaty = [...new Set(seznam.map(v => v.rocnik).filter(r => r && r >= nyni-15 && r <= nyni))]
-        .sort((a, b) => a - b);
-      const maxR = Math.max(...rokySDaty.map(r => seznam.filter(v => v.rocnik === r).length), 1);
-      document.getElementById('chartRocniky').innerHTML = rokySDaty.length
-        ? rokySDaty.map(r => {
+      // Ročníky — klikací filtr (všechny ročníky, nejnovější nahoře)
+      const curR = document.getElementById('fRocnik').value;
+      const vsechnyRoky = [...new Set(seznam.map(v => v.rocnik).filter(Boolean))].sort((a, b) => b - a);
+      const maxR = Math.max(...vsechnyRoky.map(r => seznam.filter(v => v.rocnik === r).length), 1);
+      document.getElementById('chartRocniky').innerHTML = vsechnyRoky.length
+        ? vsechnyRoky.map(r => {
             const c = seznam.filter(v => v.rocnik === r).length;
-            return `<div class="chart-bar-row">
-              <div class="chart-bar-label" style="min-width:34px">${r}</div>
-              <div class="chart-bar-track"><div class="chart-bar-fill" style="width:${Math.round(c/maxR*100)}%"></div></div>
-              <div class="chart-bar-count">${c}</div></div>`;
+            return `<div class="fbar${curR === String(r) ? ' on' : ''}" onclick="filtrZGrafu('fRocnik','${r}')">
+              <span class="fbar-lbl">${r}</span>
+              <span class="fbar-track"><span class="fbar-fill" style="width:${Math.round(c/maxR*100)}%"></span></span>
+              <span class="fbar-cnt">${c}</span></div>`;
           }).join('')
         : '<div style="font-size:11px;color:var(--text-light)">Žádná data</div>';
 
@@ -783,6 +797,14 @@
       document.getElementById('navMoje').classList.toggle('active',     tab === 'moje');
       document.getElementById('navWishlist').classList.toggle('active', tab === 'wishlist');
       document.getElementById('navVsechna').classList.toggle('active',  tab === 'vsechna');
+      zobrazitVina();
+    }
+
+    // Klik na graf v menu → nastaví/zruší filtr výpisu
+    function filtrZGrafu(selId, val) {
+      const el = document.getElementById(selId);
+      if (!el) return;
+      el.value = (el.value === String(val)) ? '' : String(val);
       zobrazitVina();
     }
 
