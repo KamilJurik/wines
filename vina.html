@@ -89,9 +89,16 @@
         </button>
       </div>
     </aside>
+    <div class="sb-backdrop" id="sbBackdrop" onclick="toggleMenu(false)"></div>
 
     <!-- ═══ Hlavní oblast ═══ -->
     <main class="main">
+      <div class="mobile-topbar">
+        <button class="mt-burger" onclick="toggleMenu()" aria-label="Menu">
+          <svg class="icon sm" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+        <span class="sb-brand-name">Vin<em>ora</em></span>
+      </div>
       <div class="page-head">
         <div>
           <div class="title" id="greetTitle">Vinný sklep</div>
@@ -246,7 +253,6 @@
     let pageSize = 20;           // 0 = vše
     (function () { try { const s = localStorage.getItem('vinora-pagesize'); if (s !== null) { const n = parseInt(s, 10); if (!isNaN(n)) pageSize = n; } } catch (e) {} })();
     let filtrySviditelne = false;
-    let dashViditelny = false;
     let unsubVina    = null;     // unsubscribe pro onSnapshot — fix memory leaku
     let mapaInstance = null;
     let mapaMarkery  = [];
@@ -547,16 +553,6 @@
     // Na desktopu vždy viditelný (CSS). Na mobilu toggle tlačítkem.
     let posledniSeznam = [];
 
-    function prepnoutDashboard() {
-      // Relevantní jen na mobilu — na desktopu CSS přebíjí
-      dashViditelny = !dashViditelny;
-      const panel = document.getElementById('dashboardPanel');
-      panel.classList.toggle('dash-open', dashViditelny);
-      const btn = document.getElementById('dashToggleBtn');
-      btn.classList.toggle('open', dashViditelny);
-      btn.querySelector('.dash-lbl').textContent = dashViditelny ? 'Skrýt' : 'Statistiky';
-    }
-
     function aktualizovatDashboard(seznam) {
       posledniSeznam = seznam;
 
@@ -838,7 +834,17 @@
     }
 
     // ── Helpers ───────────────────────────────────────────────
+    // Mobilní vysouvací menu
+    function toggleMenu(force) {
+      const sb = document.querySelector('.sidebar');
+      const bd = document.getElementById('sbBackdrop');
+      const open = (force === undefined) ? !sb.classList.contains('open') : force;
+      sb.classList.toggle('open', open);
+      bd.classList.toggle('show', open);
+    }
+
     function prepnoutTab(tab) {
+      toggleMenu(false);   // zavři drawer na mobilu
       aktualniTab = tab;
       document.getElementById('tabMoje').classList.toggle('active',     tab === 'moje');
       document.getElementById('tabWishlist').classList.toggle('active', tab === 'wishlist');
@@ -860,8 +866,9 @@
 
     // Plynulý skrol na sekci (sidebar Pohledy)
     function skrolNa(id) {
+      toggleMenu(false);   // zavři drawer na mobilu
       const el = document.getElementById(id);
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
     }
 
     // Přepínač zobrazení seznam/karty (uloží preferenci)
