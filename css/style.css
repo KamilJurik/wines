@@ -1974,7 +1974,7 @@ html:not([data-theme="light"]) .similar-wine-meta {
 .icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .icon.sm { width: 16px; height: 16px; }
 
-.shell { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+.shell { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
 .sidebar {
   background: var(--cream); border-right: 1px solid var(--border);
   padding: 16px 12px; display: flex; flex-direction: column; gap: 16px;
@@ -2060,14 +2060,14 @@ html:not([data-theme="light"]) .similar-wine-meta {
 .card { background: var(--white); border: 1px solid var(--border); border-radius: var(--r-md); padding: 16px 18px; }
 .card-h-label { font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-3); margin-bottom: 12px; }
 
-.bento { display: grid; grid-template-columns: repeat(12, 1fr); gap: 14px; margin-bottom: 28px; align-items: start; grid-auto-flow: row dense; }
-.bento-hero     { grid-column: span 12; }
+.bento { display: grid; grid-template-columns: repeat(12, 1fr); gap: 14px; margin-bottom: 28px; align-items: stretch; }
 .bento-strip    { grid-column: span 12; }
-.bento-chart    { grid-column: span 4; }
-.bento-top      { grid-column: span 6; }
-.bento-years    { grid-column: span 6; }
-.bento-map      { grid-column: span 6; }
+.bento-col      { grid-column: span 6; display: flex; flex-direction: column; gap: 14px; }
+.bento-map      { grid-column: span 6; display: flex; flex-direction: column; }
 .bento-timeline { grid-column: span 12; }
+/* levý sloupec: Nejlépe roste, ať se dolní okraj zarovná s mapou */
+.bento-col > .card:first-child { flex: 1; }
+.bento-map .card-h-label { flex: 0 0 auto; }
 
 /* Grafy-filtry v levém menu */
 .sb-filter .sb-section-label { margin-bottom: 4px; }
@@ -2103,7 +2103,7 @@ html:not([data-theme="light"]) .similar-wine-meta {
 .bento .pit-nyni-item:last-child { border-bottom: none; }
 .bento .pit-nyni-info { color: var(--text-light); font-family: var(--mono); font-size: 11px; white-space: nowrap; }
 
-#originsMap { height: 300px; border-radius: var(--r-sm); overflow: hidden; }
+#originsMap { flex: 1; min-height: 240px; border-radius: var(--r-sm); overflow: hidden; }
 
 @media (max-width: 900px) {
   .bento { grid-template-columns: repeat(2, 1fr); }

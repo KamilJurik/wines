@@ -111,12 +111,6 @@
         <!-- ═══ Bento dashboard ═══ -->
         <div class="bento" id="dashboardPanel">
 
-          <!-- Pít dnes (hero) -->
-          <div class="card bento-hero" id="pitNyniBanner" style="display:none">
-            <div class="card-h-label">🍷 Pít dnes · vhodné nyní</div>
-            <div id="pitNyniList"></div>
-          </div>
-
           <!-- Statistiky — vodorovný pruh -->
           <div class="card bento-strip">
             <div class="stat-strip">
@@ -132,8 +126,14 @@
             </div>
           </div>
 
-          <!-- Nejlépe hodnocená · Mapa (grafy jsou v levém menu jako filtry) -->
-          <div class="card bento-top"><div class="card-h-label">⭐ Nejlépe hodnocená</div><div id="nejlepsiVina"></div></div>
+          <!-- Vlevo: Nejlépe hodnocená + Pít dnes; vpravo: Mapa (zarovnané dolní okraje) -->
+          <div class="bento-col">
+            <div class="card"><div class="card-h-label">⭐ Nejlépe hodnocená</div><div id="nejlepsiVina"></div></div>
+            <div class="card" id="pitNyniBanner" style="display:none">
+              <div class="card-h-label">🍷 Pít dnes · vhodné nyní</div>
+              <div id="pitNyniList"></div>
+            </div>
+          </div>
           <div class="card bento-map map-card" id="mapSection" style="display:none">
             <div class="card-h-label" style="padding-bottom:8px">🗺️ Mapa původu</div>
             <div id="originsMap"></div>
@@ -154,6 +154,7 @@
             <button                id="tabWishlist" onclick="prepnoutTab('wishlist')">Wishlist</button>
             <button                id="tabVsechna"  onclick="prepnoutTab('vsechna')" style="display:none">Všechna</button>
           </div>
+          <button id="resetFiltryBtn" class="b b-ghost b-sm reset-chip" style="display:none" onclick="zrusitFiltry()">✕ Zrušit filtry</button>
           <div class="spacer"></div>
           <div class="view-toggle">
             <button id="viewRows" class="active" onclick="prepnoutView('rows')" title="Řádky">
@@ -409,6 +410,8 @@
       const grid  = document.getElementById('winesGrid');
       const empty = document.getElementById('emptyState');
       const maNekteriFiltry = fBarva || fHodnoceni || fRocnik || fZeme || fPrivlastek || fTag;
+      const resetBtn = document.getElementById('resetFiltryBtn');
+      if (resetBtn) resetBtn.style.display = (hledani || maNekteriFiltry) ? 'inline-flex' : 'none';
 
       aktualizovatDashboard(base);
 
@@ -842,6 +845,12 @@
         document.getElementById(id).classList.remove('active');
       });
       zobrazitVina();
+    }
+
+    // Zrušit všechny filtry včetně hledání (tlačítko v liště i panelu)
+    function zrusitFiltry() {
+      document.getElementById('searchInput').value = '';
+      resetFiltry();
     }
 
     function odhlasit() {
