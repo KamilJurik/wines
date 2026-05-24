@@ -11,6 +11,14 @@ firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
 
+// Offline perzistence (IndexedDB): po prvním načtení drží data v prohlížeči;
+// při F5 se zobrazí z cache a ze serveru se dotahují jen změny → výrazně méně čtení.
+// Musí být voláno před prvním čtením (config.js se načítá jako první).
+db.enablePersistence({ synchronizeTabs: true }).catch(function (err) {
+  // failed-precondition = víc tabů bez podpory; unimplemented = prohlížeč neumí (private mode)
+  console.warn('Firestore persistence nedostupná:', err && err.code);
+});
+
 const APP_VERSION = '3.0';
 const ADMIN_EMAIL = 'kamil.jurik@easyportal365.com';
 
