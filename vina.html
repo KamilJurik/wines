@@ -94,71 +94,48 @@
       </div>
 
 
-        <!-- Banner: vína vhodná k pití hned -->
-        <div id="pitNyniBanner" class="pit-nyni-banner" style="display:none">
-          <div class="pit-nyni-title">🍾 Vhodné k pití právě nyní</div>
-          <div id="pitNyniList"></div>
-        </div>
+        <!-- ═══ Bento dashboard ═══ -->
+        <div class="bento" id="dashboardPanel">
 
-        <!-- Dashboard (na desktopu vždy; na mobilu toggle) -->
-        <div class="dashboard" id="dashboardPanel">
-
-          <!-- Hodnota sklepa (#7) -->
-          <div class="value-card" id="valueCard" style="display:none">
-            <div class="value-card-label">💰 Hodnota sklepa</div>
-            <div class="value-card-value" id="statHodnota">—</div>
-            <div class="value-card-sub" id="statHodnotaSub">—</div>
+          <!-- Pít dnes (hero) -->
+          <div class="card bento-hero" id="pitNyniBanner" style="display:none">
+            <div class="card-h-label">🍷 Pít dnes · vhodné nyní</div>
+            <div id="pitNyniList"></div>
           </div>
 
-          <div class="stats-row">
-            <div class="stat-card">
-              <div class="stat-value" id="statPocet">—</div>
-              <div class="stat-label">vín celkem</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-value" id="statPrumer">—</div>
-              <div class="stat-label">průměr ★</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-value" id="statZeme">—</div>
-              <div class="stat-label">top země</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-value" id="statOdruda">—</div>
-              <div class="stat-label">odrůda</div>
+          <!-- Statistiky -->
+          <div class="card bento-stats">
+            <div class="stats-quad">
+              <div class="stat-cell"><div class="card-h-label">Vín</div><div class="v num" id="statPocet">—</div></div>
+              <div class="stat-cell"><div class="card-h-label">Průměr</div><div class="v num" id="statPrumer">—</div></div>
+              <div class="stat-cell"><div class="card-h-label">Top země</div><div class="v sm" id="statZeme">—</div></div>
+              <div class="stat-cell"><div class="card-h-label">Top odrůda</div><div class="v sm" id="statOdruda">—</div></div>
+              <div class="stat-cell stat-wide" id="valueCard" style="display:none">
+                <div class="card-h-label">Hodnota sklepa</div>
+                <div class="v num" id="statHodnota">—</div>
+                <div class="stat-sub" id="statHodnotaSub"></div>
+              </div>
             </div>
           </div>
 
-          <div class="charts-row">
-            <div class="chart-card">
-              <div class="chart-title">Hodnocení</div>
-              <div id="chartHodnoceni"></div>
-            </div>
-            <div class="chart-card">
-              <div class="chart-title">Barva vína</div>
-              <div id="chartBarvy"></div>
-            </div>
-            <div class="chart-card">
-              <div class="chart-title">Ročníky</div>
-              <div id="chartRocniky"></div>
-            </div>
-          </div>
+          <!-- Grafy -->
+          <div class="card bento-chart"><div class="card-h-label">Hodnocení</div><div id="chartHodnoceni"></div></div>
+          <div class="card bento-chart"><div class="card-h-label">Barva vína</div><div id="chartBarvy"></div></div>
+          <div class="card bento-chart"><div class="card-h-label">Ročníky</div><div id="chartRocniky"></div></div>
 
-          <div class="dash-section">
-            <div class="dash-section-title">⭐ Nejlépe hodnocená vína</div>
-            <div id="nejlepsiVina"></div>
-          </div>
+          <!-- Nejlépe hodnocená -->
+          <div class="card bento-top"><div class="card-h-label">⭐ Nejlépe hodnocená</div><div id="nejlepsiVina"></div></div>
 
-          <!-- Mapa původu (#11) -->
-          <div class="dash-section map-card" id="mapSection" style="display:none">
-            <div class="dash-section-title" style="padding:13px 13px 4px">🗺️ Mapa původu</div>
-            <div id="originsMap"></div>
-          </div>
-
-          <!-- Časová osa otevírání (#12) -->
-          <div class="dash-section" id="timelineSection" style="display:none">
-            <div class="dash-section-title">📅 Nedávno otevřené</div>
+          <!-- Nedávno otevřené -->
+          <div class="card bento-timeline" id="timelineSection" style="display:none">
+            <div class="card-h-label">📅 Nedávno otevřené</div>
             <div class="timeline-list" id="timelineList"></div>
+          </div>
+
+          <!-- Mapa původu -->
+          <div class="card bento-map map-card" id="mapSection" style="display:none">
+            <div class="card-h-label" style="padding-bottom:8px">🗺️ Mapa původu</div>
+            <div id="originsMap"></div>
           </div>
         </div>
 
