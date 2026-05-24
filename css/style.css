@@ -1470,9 +1470,8 @@ body {
    Responsive
    ===================== */
 
-/* Desktop: dashboard sidebar always shown; hide mobile toggle */
+/* (mobilní přepínač dashboardu odstraněn — bento řeší responsivitu samo) */
 @media (min-width: 901px) {
-  #dashboardPanel              { display: block; }
   .dash-mobile-toggle          { display: none !important; }
 }
 
@@ -1489,8 +1488,6 @@ body {
   }
   .vino-cols { grid-template-columns: 1fr; }
   .page-wrap { padding: 16px 14px 80px; }
-  /* Dashboard hidden by default on mobile; .dash-open reveals it */
-  #dashboardPanel:not(.dash-open) { display: none; }
 }
 
 @media (max-width: 600px) {
