@@ -36,6 +36,11 @@
 
     <div id="appMsg" class="msg error"></div>
 
+    <!-- Detail hero (jen u existujícího vína) -->
+    <div id="detailHero" class="d2-hero" style="display:none"></div>
+    <!-- Okno pití (časová osa) -->
+    <div id="drinkWindow" class="d2-window-card" style="display:none"></div>
+
     <!-- Wishlist toggle (jen u editace nebo při zakládání) -->
     <div class="wishlist-toggle-row" id="wishlistRow">
       <label>
@@ -604,6 +609,51 @@
       row.style.display = '';
     }
 
+    // ── Hero hlavička + okno pití (dle konceptu, jen u existujícího vína) ──
+    function vykreslitHero(v) {
+      const hero = document.getElementById('detailHero');
+      const dotCls = barvaTridaNazev(v.barva);
+      const tag = [v.barva ? v.barva.toUpperCase() : '', v.privlastek ? v.privlastek.toUpperCase() : '', v.typVina ? v.typVina.toUpperCase() : '']
+        .filter(Boolean).join(' · ');
+      const region = [v.vinarskaOblast, v.vinarskaPodoblast, v.obec, v.zemePouvodu].filter(Boolean).join(' · ');
+      const roc = v.rocnik ? String(v.rocnik) : '';
+      hero.innerHTML =
+        `<div class="d2-hero-left">
+           ${tag ? `<div class="d2-color-tag"><span class="wr-dot ${dotCls}"></span>${esc(tag)}</div>` : ''}
+           <h1 class="d2-h1"><em>${esc(v.nazev || 'Víno')}</em></h1>
+           ${v.vinarstvi ? `<div class="d2-winery"><span style="color:var(--text-3)">z vinařství</span><span class="italic" style="color:var(--wine);font-size:20px">${esc(v.vinarstvi)}</span></div>` : ''}
+           ${region ? `<div class="d2-region"><svg class="icon sm" viewBox="0 0 24 24"><path d="M12 22s-8-7.58-8-13a8 8 0 0 1 16 0c0 5.42-8 13-8 13z"/><circle cx="12" cy="9" r="2.5"/></svg>${esc(region)}</div>` : ''}
+         </div>
+         ${roc ? `<div class="d2-hero-right"><div class="d2-vintage-mega">${roc.slice(0,2)}<em>${roc.slice(2)}</em></div><div class="d2-vintage-meta">Ročník</div></div>` : ''}`;
+      hero.style.display = 'grid';
+      const pt = document.getElementById('pageTitle');
+      if (pt) pt.style.display = 'none';   // jméno nese hero
+
+      // Okno pití — časová osa
+      const win = document.getElementById('drinkWindow');
+      if (v.pitOd && v.pitDo && v.pitDo > v.pitOd) {
+        const od = v.pitOd, doR = v.pitDo, now = new Date().getFullYear();
+        const span = doR - od;
+        const peak = Math.round(od + span / 2);
+        const pos = (x) => Math.max(0, Math.min(100, ((x - od) / span) * 100));
+        const stav = now < od ? 'Ještě dozrává' : (now > doR ? 'Po vrcholu — vypít brzy' : 'Ve vrcholu pití');
+        win.innerHTML =
+          `<div class="d2-section-h"><span class="kicker">Okno pití</span>
+             <span class="italic" style="color:var(--text-light);font-size:13px">${stav} · ${od}–${doR}</span></div>
+           <div class="d2-window-bar">
+             <div class="d2-w-track"></div>
+             <div class="d2-w-fill" style="left:0;width:100%"></div>
+             ${now >= od && now <= doR ? `<div class="d2-w-marker now" style="left:${pos(now)}%"><span class="d2-w-flag">DNES</span></div>` : ''}
+             <div class="d2-w-tick" style="left:3%"><span>${od}</span><em>otevírat</em></div>
+             <div class="d2-w-tick peak" style="left:50%"><span>${peak}</span><em>vrchol</em></div>
+             <div class="d2-w-tick" style="left:97%"><span>${doR}</span><em>konec</em></div>
+           </div>`;
+        win.style.display = 'block';
+      } else {
+        win.style.display = 'none';
+      }
+    }
+
     // ── Načtení existujícího vína ─────────────────────────────
     async function nacistVino(id) {
       try {
@@ -615,6 +665,7 @@
         const v = { id: doc.id, ...doc.data() };
         aktualniVino = v;
         naplnitFormular(v);
+        vykreslitHero(v);
 
         jeVlastnik = v.userId === aktualniUser.uid;
         if (jeVlastnik) {

@@ -2021,6 +2021,41 @@ html:not([data-theme="light"]) .similar-wine-meta {
 .tb-filter.open { background: var(--wine-soft); border-color: var(--wine); color: var(--wine); }
 .tb-filter.open svg { color: var(--wine); }
 
+/* ═══════════════════════════════════════════════════════════════
+   Detail vína — hero + okno pití (koncept Pocket Cellar)
+   ═══════════════════════════════════════════════════════════════ */
+.d2-hero { display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: center; padding: 4px 0 24px; border-bottom: 1px solid var(--border); margin: 6px 0 20px; }
+.d2-hero-left { min-width: 0; }
+.d2-color-tag { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-light); padding: 4px 11px; background: var(--white); border: 1px solid var(--border); border-radius: 99px; margin-bottom: 14px; }
+.d2-h1 { font-size: clamp(40px, 5vw, 66px); font-weight: 500; line-height: 0.95; letter-spacing: -0.03em; margin-bottom: 12px; }
+.d2-h1 em { font-family: var(--serif-italic); font-style: italic; color: var(--wine); font-weight: 500; }
+.d2-winery { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; font-size: 14px; color: var(--text-light); }
+.d2-region { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-3); letter-spacing: 0.03em; }
+.d2-region svg { color: var(--gold); }
+.d2-hero-right { text-align: right; flex-shrink: 0; }
+.d2-vintage-mega { font-family: var(--serif-italic); font-style: italic; font-size: clamp(92px, 12vw, 148px); line-height: 0.85; letter-spacing: -0.04em; color: rgba(220,179,120,0.45); font-weight: 500; }
+.d2-vintage-mega em { color: var(--gold); }
+.d2-vintage-meta { margin-top: 4px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-3); }
+
+.d2-window-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--r-md); padding: 18px 24px 30px; margin-bottom: 18px; }
+.d2-section-h { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 24px; }
+.d2-section-h .kicker { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); }
+.d2-window-bar { position: relative; height: 50px; }
+.d2-w-track { position: absolute; top: 18px; left: 0; right: 0; height: 4px; background: var(--cream); border-radius: 2px; }
+.d2-w-fill { position: absolute; top: 18px; height: 4px; background: linear-gradient(90deg, var(--wine) 0%, var(--gold) 50%, var(--wine) 100%); border-radius: 2px; }
+.d2-w-marker { position: absolute; top: 12px; width: 16px; height: 16px; transform: translateX(-50%); z-index: 2; }
+.d2-w-marker.now { background: var(--gold); border-radius: 50%; box-shadow: 0 0 0 4px rgba(220,179,120,0.25), 0 0 16px rgba(220,179,120,0.5); }
+.d2-w-flag { position: absolute; top: -22px; left: 50%; transform: translateX(-50%); font-size: 9px; letter-spacing: 0.2em; color: var(--gold); font-weight: 600; white-space: nowrap; }
+.d2-w-tick { position: absolute; top: 28px; transform: translateX(-50%); text-align: center; font-size: 12px; font-family: var(--mono); color: var(--text-3); }
+.d2-w-tick em { display: block; margin-top: 1px; font-family: var(--serif-italic); font-style: italic; font-size: 11px; color: var(--text-3); letter-spacing: 0; }
+.d2-w-tick.peak, .d2-w-tick.peak em { color: var(--gold); }
+.d2-w-tick::before { content: ''; position: absolute; top: -10px; left: 50%; width: 1px; height: 6px; background: var(--border-2); transform: translateX(-50%); }
+@media (max-width: 760px) {
+  .d2-hero { grid-template-columns: 1fr; gap: 10px; }
+  .d2-hero-right { text-align: left; }
+  .d2-vintage-mega { font-size: 76px; }
+}
+
 .view-toggle { display: inline-flex; background: var(--white); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 3px; gap: 2px; }
 .view-toggle button { background: none; border: none; color: var(--text-3); padding: 5px 8px; border-radius: 4px; cursor: pointer; display: flex; }
 .view-toggle button.active { background: var(--bg-elev-2); color: var(--text); }
