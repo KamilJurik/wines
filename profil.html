@@ -52,8 +52,8 @@
       </div>
     </div>
 
-    <!-- Změna hesla -->
-    <div class="fcard" style="margin-top:16px">
+    <!-- Změna hesla (skryje se u účtů přihlášených jen přes Google) -->
+    <div class="fcard" id="passwordCard" style="margin-top:16px">
       <div class="fcard-header">
         <span class="fcard-icon">🔐</span> Změna hesla
       </div>
@@ -139,6 +139,12 @@
       document.getElementById('p_jmeno').value  = user.displayName || '';
       document.getElementById('p_email').value  = user.email || '';
       originalEmail = user.email || '';
+      // Účty přihlášené jen přes Google nemají heslo → skryj „Změna hesla"
+      const maHeslo = (user.providerData || []).some(p => p.providerId === 'password');
+      if (!maHeslo) {
+        const pc = document.getElementById('passwordCard');
+        if (pc) pc.style.display = 'none';
+      }
       nacistUloziste();
 
       // Předvyplň zamaskovaný Claude API klíč, pokud existuje
