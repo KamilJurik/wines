@@ -133,18 +133,20 @@
   <script>
     let originalEmail = '';
 
-    auth.onAuthStateChanged(user => {
+    auth.onAuthStateChanged(async user => {
       if (!user) { window.location.href = 'index.html'; return; }
       document.getElementById('headerUser').textContent = user.displayName || user.email;
       document.getElementById('p_jmeno').value  = user.displayName || '';
       document.getElementById('p_email').value  = user.email || '';
       originalEmail = user.email || '';
-      // Účty přihlášené jen přes Google nemají heslo → skryj „Změna hesla"
+
+      // „Změna hesla" — skryj, pokud účet heslo nemá NEBO je aktuální relace přes Google
       const maHeslo = (user.providerData || []).some(p => p.providerId === 'password');
-      if (!maHeslo) {
-        const pc = document.getElementById('passwordCard');
-        if (pc) pc.style.display = 'none';
-      }
+      let pres_heslo = false;
+      try { const tok = await user.getIdTokenResult(); pres_heslo = (tok.signInProvider === 'password'); } catch (e) {}
+      const pc = document.getElementById('passwordCard');
+      if (pc) pc.style.display = (maHeslo && pres_heslo) ? '' : 'none';
+
       nacistUloziste();
 
       // Předvyplň zamaskovaný Claude API klíč, pokud existuje
