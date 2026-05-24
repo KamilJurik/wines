@@ -612,7 +612,7 @@
     // ── Hero hlavička + okno pití (dle konceptu, jen u existujícího vína) ──
     function vykreslitHero(v) {
       const hero = document.getElementById('detailHero');
-      const dotCls = barvaTridaNazev(v.barva);
+      const dotCls = { 'červené':'cervene','bílé':'bile','rosé':'rose','oranžové':'oranzove','šumivé':'sumive' }[v.barva] || '';
       const tag = [v.barva ? v.barva.toUpperCase() : '', v.privlastek ? v.privlastek.toUpperCase() : '', v.typVina ? v.typVina.toUpperCase() : '']
         .filter(Boolean).join(' · ');
       const region = [v.vinarskaOblast, v.vinarskaPodoblast, v.obec, v.zemePouvodu].filter(Boolean).join(' · ');
@@ -665,7 +665,7 @@
         const v = { id: doc.id, ...doc.data() };
         aktualniVino = v;
         naplnitFormular(v);
-        vykreslitHero(v);
+        try { vykreslitHero(v); } catch (e) { console.warn('hero:', e); }
 
         jeVlastnik = v.userId === aktualniUser.uid;
         if (jeVlastnik) {
