@@ -2015,6 +2015,12 @@ html:not([data-theme="light"]) .similar-wine-meta {
 .seg button { background: none; border: none; color: var(--text-light); font-family: inherit; font-size: 13px; padding: 5px 12px; border-radius: 4px; cursor: pointer; }
 .seg button.active { background: var(--bg-elev-2); color: var(--text); font-weight: 600; }
 .spacer { flex: 1; }
+.tb-filter { display: inline-flex; align-items: center; gap: 6px; background: var(--white); border: 1px solid var(--border); border-radius: var(--r-sm); color: var(--text-light); font-size: 13px; font-weight: 600; padding: 6px 13px; cursor: pointer; transition: all .12s; }
+.tb-filter:hover { border-color: var(--border-2); color: var(--text); }
+.tb-filter svg { color: var(--text-3); }
+.tb-filter.open { background: var(--wine-soft); border-color: var(--wine); color: var(--wine); }
+.tb-filter.open svg { color: var(--wine); }
+
 .view-toggle { display: inline-flex; background: var(--white); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 3px; gap: 2px; }
 .view-toggle button { background: none; border: none; color: var(--text-3); padding: 5px 8px; border-radius: 4px; cursor: pointer; display: flex; }
 .view-toggle button.active { background: var(--bg-elev-2); color: var(--text); }

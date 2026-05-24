@@ -97,14 +97,6 @@
           <div class="title" id="greetTitle">Vinný sklep</div>
           <div class="sub" id="greetSub"></div>
         </div>
-        <div class="page-head-actions">
-          <button class="b b-default b-sm" id="filtersToggle" onclick="prepnoutFiltry()">
-            <svg class="icon sm" viewBox="0 0 24 24"><path d="M3 6h18M6 12h12M10 18h4"/></svg> Filtry
-          </button>
-          <button class="b b-primary b-sm" onclick="pridatVino()">
-            <svg class="icon sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Přidat víno
-          </button>
-        </div>
       </div>
 
 
@@ -156,6 +148,9 @@
           </div>
           <button id="resetFiltryBtn" class="b b-ghost b-sm reset-chip" style="display:none" onclick="zrusitFiltry()">✕ Zrušit filtry</button>
           <div class="spacer"></div>
+          <button class="tb-filter" id="filtersToggle" onclick="prepnoutFiltry()">
+            <svg class="icon sm" viewBox="0 0 24 24"><path d="M3 6h18M6 12h12M10 18h4"/></svg> Filtry
+          </button>
           <div class="view-toggle">
             <button id="viewRows" class="active" onclick="prepnoutView('rows')" title="Řádky">
               <svg class="icon sm" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
