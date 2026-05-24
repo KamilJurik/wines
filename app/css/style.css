@@ -1873,6 +1873,7 @@ body {
   font-weight: 500;
   color: var(--gold);
   letter-spacing: 0;
+  font-size: 1.15em;
 }
 .header-subtitle {
   font-family: var(--serif-italic);
