@@ -21,6 +21,10 @@
     .uz-modal h3{font-family:'Cormorant Garamond',serif;font-size:25px;font-weight:600;margin:0 0 16px}
     .uz-modal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
     .uz-modal-actions .btn-danger{margin-left:auto}
+    .uz-assign-results{margin-top:12px;max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--radius-md,14px)}
+    .uz-assign-results .brow{cursor:pointer}
+    .uz-assign-results .placed{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--amber,#E6A23C);margin-left:auto;flex:none}
+    .uz-assign-empty{padding:18px;text-align:center;color:var(--text-3,var(--text-soft));font-size:13px;background:var(--white)}
     .uz-stores{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-bottom:20px}
     .uz-store{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-md,14px);padding:16px;cursor:pointer;transition:.15s;position:relative}
     .uz-store:hover{border-color:var(--border-2,var(--line2));transform:translateY(-2px)}
@@ -55,7 +59,10 @@
     .shelf-lbl.on{color:var(--wine);font-weight:700}
     .slots{display:grid;grid-template-columns:repeat(var(--cols,6),1fr);gap:6px}
     .slot{aspect-ratio:1/1.7;border-radius:6px 6px 7px 7px;border:1px solid var(--border);background:var(--bg-elev-2,var(--bg3));display:flex;align-items:flex-end;justify-content:center;position:relative;transition:.12s}
-    .slot.empty{background:repeating-linear-gradient(45deg,transparent,transparent 5px,rgba(140,134,147,.12) 5px,rgba(140,134,147,.12) 10px)}
+    .slot.empty{background:repeating-linear-gradient(45deg,transparent,transparent 5px,rgba(140,134,147,.12) 5px,rgba(140,134,147,.12) 10px);cursor:pointer;align-items:center}
+    .slot.empty::after{content:"+";color:var(--text-3,var(--text-soft));font-size:16px;opacity:0;transition:.12s}
+    .slot.empty:hover{border-color:var(--wine)}
+    .slot.empty:hover::after{opacity:1;color:var(--wine)}
     .slot.full{border-color:var(--border-2,var(--line2));cursor:pointer}
     .slot.full:hover{transform:translateY(-3px);border-color:var(--gold,#DCB378);box-shadow:0 6px 16px -8px rgba(0,0,0,.5)}
     .slot.sel{outline:2px solid var(--wine);outline-offset:1px}
@@ -212,6 +219,21 @@
         <button class="btn btn-primary" id="uzModalSave" onclick="ulozUlozisteModal()">Vytvořit</button>
         <button class="btn btn-secondary" onclick="zavritUlozisteModal()">Zrušit</button>
         <button class="btn btn-danger" id="uzModalDelete" onclick="smazatUlozisteModal()" style="display:none">Smazat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: přiřadit víno na pozici -->
+  <div class="uz-modal-ov" id="uzAssignOv" onclick="if(event.target===this)zavritPrirazeni()">
+    <div class="uz-modal">
+      <h3 id="uzAssignTitle">Přiřadit víno</h3>
+      <div class="form-group" style="margin-bottom:0">
+        <input type="text" id="uzAssignSearch" placeholder="Hledat víno — název, vinařství, ročník…" oninput="renderPrirazeniResults()" autocomplete="off">
+      </div>
+      <div class="uz-assign-results" id="uzAssignResults"></div>
+      <div class="uz-modal-actions">
+        <button class="btn btn-secondary" onclick="zavritPrirazeni()">Zavřít</button>
+        <a class="btn btn-primary" href="vino.html" style="margin-left:auto">+ Nové víno</a>
       </div>
     </div>
   </div>
@@ -398,7 +420,7 @@
             slots += `<div class="slot full" style="${dim}" data-tip="${escH(tip)}|${L.a} ${a} · ${L.b} ${b}" onclick="otevritVino('${v.id}')">
               <span class="q">${q}</span><span class="bottle ${barvaClass(v.barva)}"></span></div>`;
           } else {
-            slots += `<div class="slot empty"></div>`;
+            slots += `<div class="slot empty" title="Přiřadit víno na ${L.a.toLowerCase()} ${a} · ${L.b.toLowerCase()} ${b}" onclick="otevritPrirazeni(${a},${b})"></div>`;
           }
         }
         html += `<div class="shelf"><div class="shelf-lbl${onL}" onclick="vybratPolici(${a})">${L.a} ${a}</div>
@@ -441,6 +463,79 @@
     }
 
     function otevritVino(id) { window.location.href = 'vino.html?id=' + id; }
+
+    // ── Přiřazení vína na pozici (modal) ──
+    let prirA = null, prirB = null;
+    function otevritPrirazeni(a, b) {
+      const u = uloziste.find(x => x.id === selStore);
+      if (!u) return;
+      prirA = a; prirB = b;
+      const L = ulozisteLabels(u.typ);
+      document.getElementById('uzAssignTitle').innerHTML =
+        `Přiřadit víno — <span style="color:var(--wine)">${escH(u.nazev)} · ${L.a.toLowerCase()} ${a} · ${L.b.toLowerCase()} ${b}</span>`;
+      document.getElementById('uzAssignSearch').value = '';
+      renderPrirazeniResults();
+      document.getElementById('uzAssignOv').classList.add('show');
+      setTimeout(() => document.getElementById('uzAssignSearch').focus(), 50);
+    }
+    function zavritPrirazeni() { document.getElementById('uzAssignOv').classList.remove('show'); }
+
+    function renderPrirazeniResults() {
+      const u = uloziste.find(x => x.id === selStore);
+      const L = u ? ulozisteLabels(u.typ) : { a: 'Police', b: 'Místo' };
+      const term = (document.getElementById('uzAssignSearch').value || '').toLowerCase().trim();
+      let list = vina.slice();
+      if (term) {
+        list = list.filter(v =>
+          (v.nazev || '').toLowerCase().includes(term) ||
+          (v.vinarstvi || '').toLowerCase().includes(term) ||
+          String(v.rocnik || '').includes(term) ||
+          (v.odruda || '').toLowerCase().includes(term));
+      }
+      // nezařazená vína první, pak podle názvu
+      list.sort((x, y) => (x.ulozisteId ? 1 : 0) - (y.ulozisteId ? 1 : 0) || (x.nazev || '').localeCompare(y.nazev || '', 'cs'));
+      list = list.slice(0, 60);
+      const host = document.getElementById('uzAssignResults');
+      if (!list.length) { host.innerHTML = '<div class="uz-assign-empty">Žádné víno neodpovídá hledání.</div>'; return; }
+      host.innerHTML = list.map(v => {
+        let placed = '';
+        if (v.ulozisteId) {
+          const cur = uloziste.find(z => z.id === v.ulozisteId);
+          const cl = cur ? ulozisteLabels(cur.typ) : L;
+          const pos = (v.pozA ? `${cl.a.toLowerCase()} ${v.pozA}` : '') + (v.pozB ? ` · ${v.pozB}` : '');
+          placed = `<span class="placed" title="Aktuálně umístěno">${escH((cur ? cur.nazev + ' · ' : '') + (pos || 'umístěno'))}</span>`;
+        }
+        return `<div class="brow" onclick="priraditVino('${v.id}')">
+          <span class="cdot2 ${barvaClass(v.barva)}"></span>
+          <div><div class="nm">${escH(v.nazev || 'Bez názvu')}</div><div class="sub">${escH(v.vinarstvi || '')}${v.rocnik ? ' · ' + v.rocnik : ''}</div></div>
+          ${placed || `<span class="qty">${Number(v.pocetLahvi) || 0}×</span>`}
+        </div>`;
+      }).join('');
+    }
+
+    async function priraditVino(vinoId) {
+      const u = uloziste.find(x => x.id === selStore);
+      if (!u) return;
+      const host = document.getElementById('uzAssignResults');
+      host.style.opacity = '.5';
+      try {
+        await db.collection('vina').doc(vinoId).update({
+          ulozisteId: u.id,
+          ulozisteNazev: u.nazev || '',
+          ulozisteTyp: u.typ || 'vinoteka',
+          pozA: String(prirA),
+          pozB: String(prirB),
+        });
+        // aktualizuj lokální stav (bez plného reloadu kvůli rychlosti, ale data si i tak natáhnem)
+        await nacistData();
+        renderStores();
+        renderDetail();
+        zavritPrirazeni();
+      } catch (e) {
+        host.style.opacity = '1';
+        host.innerHTML = '<div class="uz-assign-empty">Nepodařilo se přiřadit: ' + escH(e && e.message || e) + '</div>';
+      }
+    }
 
     // ── Správa úložiště (modal) ──
     let editUlozisteId = null;
