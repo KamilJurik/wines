@@ -505,7 +505,6 @@
     }
     function zavritInfo() { document.getElementById('uzInfoOv').classList.remove('show'); }
     async function odebratZPolice(id) {
-      if (!confirm('Odebrat víno z police? Zůstane ve sbírce, jen ztratí umístění.')) return;
       try {
         await db.collection('vina').doc(id).update({
           ulozisteId: null, ulozisteNazev: '', ulozisteTyp: '', pozA: '', pozB: '',
