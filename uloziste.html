@@ -73,9 +73,13 @@
     .slot.full{border-color:var(--border-2,var(--line2));cursor:pointer}
     .slot.full:hover{transform:translateY(-3px);border-color:var(--gold,#DCB378);box-shadow:0 6px 16px -8px rgba(0,0,0,.5)}
     .slot.sel{outline:2px solid var(--wine);outline-offset:1px}
-    .bottle{width:58%;height:86%;border-radius:40% 40% 8px 8px/22% 22% 8px 8px;position:relative}
-    .bottle::before{content:"";position:absolute;top:-24%;left:50%;transform:translateX(-50%);width:26%;height:28%;border-radius:3px;background:inherit;filter:brightness(.8)}
-    .bottle.cervene{background:var(--cervene)} .bottle.bile{background:var(--bile)} .bottle.rose{background:var(--rose)} .bottle.sumive{background:var(--sumive)} .bottle.oranzove{background:var(--oranzove)} .bottle.none{background:var(--text-3,var(--text-soft))}
+    .bottle-svg{height:90%;width:auto;display:block;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.4))}
+    .b-glass.cervene{fill:var(--cervene)} .b-glass.bile{fill:var(--bile)} .b-glass.rose{fill:var(--rose)} .b-glass.oranzove{fill:var(--oranzove)} .b-glass.sumive{fill:var(--sumive)} .b-glass.none{fill:var(--text-3,var(--text-soft))}
+    .b-cap{fill:rgba(0,0,0,.5)}
+    .b-foil{fill:var(--gold,#DCB378)}
+    .b-label{fill:rgba(255,255,255,.85)}
+    .b-bubble{fill:rgba(255,255,255,.75)}
+    .b-shine{fill:rgba(255,255,255,.2)}
     .slot .q{position:absolute;top:2px;right:3px;font-family:'JetBrains Mono',monospace;font-size:8.5px;color:#fff;background:rgba(0,0,0,.5);border-radius:99px;padding:0 4px}
 
     /* seznam lahví */
@@ -397,6 +401,30 @@
       return { 'červené':'cervene','bílé':'bile','rosé':'rose','oranžové':'oranzove','šumivé':'sumive' }[barva] || 'none';
     }
 
+    // SVG silueta lahve — tvar dle typu (šumivé = sektová láhev s fólií + bublinky),
+    // barva skla dle druhu vína.
+    function bottleSvg(barva) {
+      const cl = barvaClass(barva);
+      if (cl === 'sumive') {
+        return `<svg class="bottle-svg" viewBox="0 0 24 46" aria-hidden="true">
+          <path class="b-glass sumive" d="M10 14 L10 5 L14 5 L14 14 C14 18 19 19 19 25 L19 41 Q19 44 16 44 L8 44 Q5 44 5 41 L5 25 C5 19 10 18 10 14 Z"/>
+          <path class="b-shine" d="M11 16 L11 40 Q11 42 9.6 42 L9.6 25 C9.6 20 11 19 11 16 Z"/>
+          <path class="b-foil" d="M9.2 9.5 L14.8 9.5 L15.8 13.5 L8.2 13.5 Z"/>
+          <rect class="b-foil" x="9.4" y="3" width="5.2" height="7.2" rx="1"/>
+          <rect class="b-cap" x="9.4" y="3" width="5.2" height="1.6" rx="0.8"/>
+          <circle class="b-bubble" cx="8.6" cy="22" r="1"/>
+          <circle class="b-bubble" cx="15" cy="26" r="0.85"/>
+          <circle class="b-bubble" cx="10.5" cy="30" r="0.7"/>
+        </svg>`;
+      }
+      return `<svg class="bottle-svg" viewBox="0 0 24 46" aria-hidden="true">
+        <path class="b-glass ${cl}" d="M9.5 13 L9.5 4 L14.5 4 L14.5 13 C14.5 16.5 19 17.5 19 23 L19 41 Q19 44 16 44 L8 44 Q5 44 5 41 L5 23 C5 17.5 9.5 16.5 9.5 13 Z"/>
+        <path class="b-shine" d="M10.6 15 L10.6 41 Q10.6 43 9.1 43 L9.1 23 C9.1 18 10.6 17 10.6 15 Z"/>
+        <rect class="b-cap" x="9" y="3" width="6" height="6.5" rx="1"/>
+        <rect class="b-label" x="6" y="30" width="12" height="9" rx="1"/>
+      </svg>`;
+    }
+
     function renderRack(u, L) {
       const host = document.getElementById('uzRack');
       const items = vinaVUlozisti(u.id);
@@ -426,7 +454,7 @@
             const dim = (selPolice !== null && selPolice !== a) ? 'opacity:.32;' : '';
             const tip = arr.map(x => `${x.nazev} (${x.rocnik || '?'}) · ${Number(x.pocetLahvi) || 0}×`).join(' / ');
             slots += `<div class="slot full" style="${dim}" data-tip="${escH(tip)}|${L.a} ${a} · ${L.b} ${b}" onclick="otevritInfo('${v.id}')">
-              <span class="q">${q}</span><span class="bottle ${barvaClass(v.barva)}"></span></div>`;
+              <span class="q">${q}</span>${bottleSvg(v.barva)}</div>`;
           } else {
             slots += `<div class="slot empty" title="Přiřadit víno na ${L.a.toLowerCase()} ${a} · ${L.b.toLowerCase()} ${b}" onclick="otevritPrirazeni(${a},${b})"></div>`;
           }
