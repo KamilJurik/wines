@@ -1019,6 +1019,11 @@ body {
 }
 .filter-select:focus { outline: none; border-color: var(--wine); }
 .filter-select.active { border-color: var(--wine); background: rgba(114,47,55,0.05); }
+/* Čitelnost rozbalených položek nativního selectu (zvl. v tmavém režimu) */
+.filter-select option, select option {
+  background: var(--white);
+  color: var(--text);
+}
 
 .filters-toggle {
   background: none;
