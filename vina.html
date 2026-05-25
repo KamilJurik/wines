@@ -215,6 +215,10 @@
               <option value="">Tag — vše</option>
             </select>
 
+            <select class="filter-select" id="fUzivatel" onchange="zobrazitVina()" style="display:none">
+              <option value="">Uživatel — vše</option>
+            </select>
+
             <button class="filters-toggle" onclick="resetFiltry()" style="color:#DC2626;border-color:#DC2626">
               ✕ Reset
             </button>
@@ -355,6 +359,30 @@
       naplnitSelect('fZeme',      zeme,       'Země — vše');
       naplnitSelect('fPrivlastek', privlastky, 'Přívlastek — vše');
       naplnitSelect('fTag',       tagy,       'Tag — vše');
+      naplnitUzivatele();
+    }
+
+    // Filtr dle uživatele — jen pro správce (záložka Všechna vína)
+    function naplnitUzivatele() {
+      const el = document.getElementById('fUzivatel');
+      if (!el || !jeAdmin) return;
+      const map = {};
+      vsechnaVina.forEach(v => { if (v.userId) map[v.userId] = v.uzivatelJmeno || v.userId; });
+      const val = el.value;
+      const entries = Object.keys(map).map(uid => ({ uid, jmeno: map[uid] }))
+        .sort((a, b) => String(a.jmeno).localeCompare(String(b.jmeno), 'cs'));
+      el.innerHTML = '<option value="">Uživatel — vše</option>' +
+        entries.map(e => `<option value="${esc(e.uid)}">${esc(e.jmeno)}</option>`).join('');
+      if (val) el.value = val;
+    }
+
+    // Viditelnost filtru uživatele (admin + záložka „Všechna")
+    function aktualizujUzivatelFiltr() {
+      const el = document.getElementById('fUzivatel');
+      if (!el) return;
+      const show = jeAdmin && aktualniTab === 'vsechna';
+      el.style.display = show ? '' : 'none';
+      if (!show) el.value = '';
     }
 
     function naplnitSelect(id, hodnoty, placeholder) {
@@ -374,6 +402,7 @@
       const fZeme       = document.getElementById('fZeme').value;
       const fPrivlastek = document.getElementById('fPrivlastek').value;
       const fTag        = document.getElementById('fTag').value;
+      const fUzivatel   = document.getElementById('fUzivatel').value;
 
       let seznam = vsechnaVina;
 
@@ -413,14 +442,15 @@
       if (fZeme)       seznam = seznam.filter(v => v.zemePouvodu === fZeme);
       if (fPrivlastek) seznam = seznam.filter(v => v.privlastek === fPrivlastek);
       if (fTag)        seznam = seznam.filter(v => Array.isArray(v.tagy) && v.tagy.includes(fTag));
+      if (fUzivatel)   seznam = seznam.filter(v => v.userId === fUzivatel);
 
-      ['fBarva','fHodnoceni','fRocnik','fZeme','fPrivlastek','fTag'].forEach(id => {
+      ['fBarva','fHodnoceni','fRocnik','fZeme','fPrivlastek','fTag','fUzivatel'].forEach(id => {
         document.getElementById(id).classList.toggle('active', !!document.getElementById(id).value);
       });
 
       const grid  = document.getElementById('winesGrid');
       const empty = document.getElementById('emptyState');
-      const maNekteriFiltry = fBarva || fHodnoceni || fRocnik || fZeme || fPrivlastek || fTag;
+      const maNekteriFiltry = fBarva || fHodnoceni || fRocnik || fZeme || fPrivlastek || fTag || fUzivatel;
       const resetBtn = document.getElementById('resetFiltryBtn');
       if (resetBtn) resetBtn.style.display = (hledani || maNekteriFiltry) ? 'inline-flex' : 'none';
 
@@ -857,6 +887,7 @@
       document.getElementById('navMoje').classList.toggle('active',     tab === 'moje');
       document.getElementById('navWishlist').classList.toggle('active', tab === 'wishlist');
       document.getElementById('navVsechna').classList.toggle('active',  tab === 'vsechna');
+      aktualizujUzivatelFiltr();
       zobrazitVina();
     }
 
@@ -898,7 +929,7 @@
     }
 
     function resetFiltry() {
-      ['fBarva','fHodnoceni','fRocnik','fZeme','fPrivlastek','fTag'].forEach(id => {
+      ['fBarva','fHodnoceni','fRocnik','fZeme','fPrivlastek','fTag','fUzivatel'].forEach(id => {
         document.getElementById(id).value = '';
         document.getElementById(id).classList.remove('active');
       });
