@@ -8,6 +8,50 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
   <script src="js/theme.js"></script>
+  <style>
+    /* Průvodce výběrem vína (Koncept A) */
+    .wizard-launch{background:var(--wine);color:#fff;border:1px solid var(--wine);border-radius:var(--r-pill,999px);
+      padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap;
+      box-shadow:0 6px 16px -8px rgba(212,72,93,.6);transition:.15s}
+    .wizard-launch:hover{filter:brightness(1.08);transform:translateY(-1px)}
+    .wiz-ov{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;z-index:120;padding:18px}
+    .wiz-ov.show{display:flex}
+    .wiz-card{background:var(--white);border:1px solid var(--border);border-radius:18px;max-width:600px;width:100%;
+      padding:26px;box-shadow:0 30px 70px -24px rgba(0,0,0,.8);max-height:92vh;overflow:auto}
+    .wiz-head{display:flex;justify-content:space-between;align-items:center}
+    .wiz-close{background:none;border:none;color:var(--text-3);font-size:22px;cursor:pointer;line-height:1;padding:4px}
+    .wiz-dots{display:flex;gap:7px;align-items:center}
+    .wiz-dot{width:9px;height:9px;border-radius:50%;background:var(--border-2)}
+    .wiz-dot.on{background:var(--wine);width:22px;border-radius:5px}
+    .wiz-sub{font-family:var(--mono,'JetBrains Mono',monospace);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-3);margin-top:14px}
+    .wiz-q{font-family:var(--serif,'Cormorant Garamond',serif);font-size:27px;font-weight:600;margin:2px 0 0}
+    .wiz-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:18px}
+    .wiz-opt{border:1.5px solid var(--border);background:var(--bg-elev-2,var(--bg2));border-radius:12px;padding:18px 14px;
+      text-align:center;cursor:pointer;transition:.14s;font-weight:600;color:var(--text)}
+    .wiz-opt:hover{border-color:var(--wine);transform:translateY(-2px)}
+    .wiz-opt .ico{font-size:25px;display:block;margin-bottom:7px}
+    .wiz-opt small{display:block;font-weight:400;color:var(--text-3);font-size:11px;margin-top:3px}
+    .wiz-foot{display:flex;justify-content:space-between;align-items:center;margin-top:22px}
+    .wiz-remain{font-size:13px;color:var(--text-light)}.wiz-remain b{color:var(--gold)}
+    .wiz-rec{display:flex;gap:13px;align-items:center;padding:13px 15px;border:1px solid var(--border);border-radius:14px;
+      background:var(--bg-elev-2,var(--bg2));margin-bottom:9px;text-decoration:none;color:inherit;transition:.14s}
+    .wiz-rec:hover{border-color:var(--gold)}
+    .wiz-rec.top{border-color:var(--gold);box-shadow:0 8px 22px -14px rgba(220,179,120,.6)}
+    .wiz-b{width:30px;height:46px;border-radius:6px 6px 7px 7px;flex:none;position:relative}
+    .wiz-b::before{content:"";position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:8px;height:8px;border-radius:2px;background:inherit;filter:brightness(.8)}
+    .wiz-b.cervene{background:var(--cervene)}.wiz-b.bile{background:var(--bile)}.wiz-b.rose{background:var(--rose)}.wiz-b.sumive{background:var(--sumive)}.wiz-b.oranzove{background:var(--oranzove)}.wiz-b.none{background:var(--text-3)}
+    .wiz-nm{font-weight:700;font-size:15px}.wiz-meta{font-size:12.5px;color:var(--text-3)}
+    .wiz-stars{margin-left:auto;color:var(--gold);font-size:14px;white-space:nowrap}
+    .wiz-tip{font-family:var(--mono,monospace);font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold);border-radius:99px;padding:2px 7px;margin-left:8px}
+    /* Ladička (Koncept C) */
+    .wiz-chiprow{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 0}
+    .wiz-achip{display:inline-flex;align-items:center;gap:7px;background:rgba(212,72,93,.12);border:1px solid var(--wine);color:var(--text);border-radius:999px;padding:5px 12px;font-size:12.5px}
+    .wiz-achip b{font-weight:700;color:var(--text-light);font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+    .wiz-achip .x{cursor:pointer;color:var(--text-3);font-weight:700;margin-left:2px}
+    .wiz-achip .x:hover{color:var(--wine)}
+    .wiz-meter{height:6px;border-radius:99px;background:var(--bg-elev-2,var(--bg2));overflow:hidden;margin:12px 0 4px}
+    .wiz-meter i{display:block;height:100%;background:linear-gradient(90deg,var(--wine),var(--gold));transition:width .3s}
+  </style>
 </head>
 <body>
 
@@ -158,6 +202,7 @@
             <button                id="tabWishlist" onclick="prepnoutTab('wishlist')">Wishlist</button>
             <button                id="tabVsechna"  onclick="prepnoutTab('vsechna')" style="display:none">Všechna</button>
           </div>
+          <button class="wizard-launch" id="wizardBtn" onclick="openWizard()">🍷 Co si dnes otevřít?</button>
           <button id="resetFiltryBtn" class="b b-ghost b-sm reset-chip" style="display:none" onclick="zrusitFiltry()">✕ Zrušit filtry</button>
           <div class="spacer"></div>
           <button class="tb-filter" id="filtersToggle" onclick="prepnoutFiltry()">
@@ -243,6 +288,11 @@
   <footer class="app-footer">
     <strong>🍷 Vinora</strong> &nbsp;·&nbsp; <span id="footerVersion"></span> &nbsp;·&nbsp; © Kamil Juřík, 2026
   </footer>
+
+  <!-- Průvodce výběrem vína (Koncept A) -->
+  <div class="wiz-ov" id="wizOv" onclick="if(event.target===this)closeWizard()">
+    <div class="wiz-card" id="wizCard"></div>
+  </div>
 
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -983,6 +1033,91 @@
     }
     function esc(s) {
       const d = document.createElement('div'); d.textContent = s; return d.innerHTML;
+    }
+
+    // ── Průvodce výběrem vína (Koncept A) ─────────────────────
+    const WIZ_Q = [
+      { key:'barva', q:'Na co máš dnes chuť?', sub:'Barva vína', opts:[
+          {l:'Červené',v:'červené',ico:'🍷'},{l:'Bílé',v:'bílé',ico:'🥂'},{l:'Rosé',v:'rosé',ico:'🌸'},{l:'Šumivé',v:'šumivé',ico:'🍾'},{l:'Překvap mě',v:'',ico:'🎲'}],
+        match:(w,v)=>!v||w.barva===v },
+      { key:'telo', q:'Jaký styl si představuješ?', sub:'Tělo vína', opts:[
+          {l:'Lehčí a svěží',v:'light',ico:'🪶',s:'do 13,5 %'},{l:'Plné a silné',v:'full',ico:'🔥',s:'13,5 % a víc'},{l:'Nezáleží',v:'',ico:'🤷'}],
+        match:(w,v)=> v===''?true : v==='light' ? ((w.alkohol||13)<13.5) : ((w.alkohol||13)>=13.5) },
+      { key:'prilez', q:'Jaká je příležitost?', sub:'Přizpůsobíme úroveň', opts:[
+          {l:'Všední večer',v:'vsedni',ico:'🛋️'},{l:'Slavnostní',v:'slavnost',ico:'✨',s:'jen 4★ a víc'},{l:'Nezáleží',v:'',ico:'🤷'}],
+        match:(w,v)=> v==='slavnost' ? ((w.hodnoceni||0)>=4) : true },
+      { key:'zrale', q:'Chceš pít hned?', sub:'Okno zralosti', opts:[
+          {l:'Jen vhodná letos',v:'now',ico:'⏳',s:'v okně pití'},{l:'Nezáleží',v:'',ico:'🤷'}],
+        match:(w,v)=> v==='now' ? (w.pitOd && w.pitDo && NYNI_ROK>=w.pitOd && NYNI_ROK<=w.pitDo) : true },
+    ];
+    const NYNI_ROK = new Date().getFullYear();
+    let wizAns = {};
+    function wizSource() {
+      return vsechnaVina.filter(v => v.userId === aktualniUser.uid && !v.wishlist && (v.pocetLahvi||0) > 0);
+    }
+    function wizFiltruj() {
+      return wizSource().filter(w => WIZ_Q.every(q => { const v = wizAns[q.key]; return v === undefined ? true : q.match(w, v); }));
+    }
+    function wizSkl(n) { return n === 1 ? 'láhev' : (n >= 2 && n <= 4 ? 'láhve' : 'lahví'); }
+    function openWizard() { wizAns = {}; document.getElementById('wizOv').classList.add('show'); renderWizard(); }
+    function closeWizard() { document.getElementById('wizOv').classList.remove('show'); }
+    function wizPick(key, v) { wizAns[key] = v; renderWizard(); }
+    // odebrání odpovědi (a všech následujících v pořadí) → otázka se znovu zeptá
+    function wizEdit(key) {
+      const i = WIZ_Q.findIndex(q => q.key === key);
+      if (i < 0) return;
+      WIZ_Q.slice(i).forEach(q => delete wizAns[q.key]);
+      renderWizard();
+    }
+    function wizReset() { wizAns = {}; renderWizard(); }
+    function wizRecRow(w, isTop) {
+      const cls = barvaTridaNazev(w.barva) || 'none';
+      return `<a class="wiz-rec${isTop ? ' top' : ''}" href="vino.html?id=${w.id}">
+        <span class="wiz-b ${cls}"></span>
+        <div><div class="wiz-nm">${esc(w.nazev || 'Bez názvu')}${isTop ? '<span class="wiz-tip">Tip</span>' : ''}</div>
+          <div class="wiz-meta">${esc(w.vinarstvi || '')}${w.rocnik ? ' · ' + w.rocnik : ''}${w.barva ? ' · ' + w.barva : ''}${w.alkohol ? ' · ' + w.alkohol + ' %' : ''}</div></div>
+        ${w.hodnoceni ? `<span class="wiz-stars">${hvezdyText(w.hodnoceni)}</span>` : ''}
+      </a>`;
+    }
+    function renderWizard() {
+      const card = document.getElementById('wizCard');
+      const src = wizSource();
+      const head = `<div class="wiz-head"><div class="wiz-sub" style="margin:0">🍷 Co si dnes otevřít?</div><button class="wiz-close" onclick="closeWizard()">✕</button></div>`;
+      if (!src.length) {
+        card.innerHTML = head +
+          `<div class="wiz-q" style="margin-top:12px">Zatím není z čeho vybírat</div>
+          <p style="color:var(--text-light);margin-top:8px">Průvodce vybírá z lahví, které máš fyzicky skladem (počet lahví > 0). Doplň u vín počet lahví a zkus to znovu.</p>
+          <div class="wiz-foot"><span></span><button class="b b-ghost" onclick="closeWizard()">Zavřít</button></div>`;
+        return;
+      }
+      const total = src.length;
+      const remain = wizFiltruj();
+      const pct = Math.round(remain.length / total * 100);
+
+      // chipy zodpovězených otázek (v pořadí)
+      const chips = WIZ_Q.filter(q => wizAns[q.key] !== undefined).map(q => {
+        const o = q.opts.find(x => x.v === wizAns[q.key]);
+        return `<span class="wiz-achip"><b>${q.sub}</b> ${o ? esc(o.l) : '—'} <span class="x" title="Změnit" onclick="wizEdit('${q.key}')">✕</span></span>`;
+      }).join('');
+
+      // další nezodpovězená otázka v pořadí
+      const Q = WIZ_Q.filter(q => wizAns[q.key] === undefined)[0];
+      let body;
+      if (Q) {
+        body = `<div class="wiz-sub">${Q.sub}</div><div class="wiz-q">${Q.q}</div>
+          <div class="wiz-opts">${Q.opts.map(o => `<div class="wiz-opt" onclick="wizPick('${Q.key}','${o.v}')"><span class="ico">${o.ico || ''}</span>${o.l}${o.s ? `<small>${o.s}</small>` : ''}</div>`).join('')}</div>`;
+      } else {
+        const res = [...remain].sort((a, b) => (b.hodnoceni || 0) - (a.hodnoceni || 0)).slice(0, 4);
+        body = `<div class="wiz-sub">Doporučení</div>
+          <div style="margin-top:12px">${res.length ? res.map((w, i) => wizRecRow(w, i === 0)).join('') : '<div style="color:var(--text-3)">Nic přesně nesedí — uvolni některou odpověď výše (✕).</div>'}</div>
+          <div class="wiz-foot"><button class="b b-ghost" onclick="wizReset()">↺ Začít znovu</button><button class="b b-ghost" onclick="closeWizard()">Zavřít</button></div>`;
+      }
+
+      card.innerHTML = head +
+        (chips ? `<div class="wiz-chiprow">${chips}</div>` : '') +
+        `<div class="wiz-remain" style="margin-top:12px">Zbývá <b>${remain.length}</b> z ${total} ${wizSkl(total)}</div>
+         <div class="wiz-meter"><i style="width:${pct}%"></i></div>` +
+        body;
     }
   </script>
 </body>
