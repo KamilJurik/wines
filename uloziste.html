@@ -8,6 +8,7 @@
   <script src="js/theme.js"></script>
   <style>
     /* ── Pohled na úložiště (Koncept C — hybrid) ── */
+    .page-head .sub{text-transform:none}
     .uz-stores{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-bottom:20px}
     .uz-store{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-md,14px);padding:16px;cursor:pointer;transition:.15s;position:relative}
     .uz-store:hover{border-color:var(--border-2,var(--line2));transform:translateY(-2px)}
@@ -173,6 +174,9 @@
     <strong>🍷 Vinora</strong> &nbsp;·&nbsp; <span id="footerVersion"></span> &nbsp;·&nbsp; © Kamil Juřík, 2026
   </footer>
 
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="js/config.js"></script>
   <script>
     let aktualniUser = null, jeAdmin = false;
