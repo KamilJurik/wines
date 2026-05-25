@@ -477,10 +477,10 @@
     function zavritPrirazeni() { document.getElementById('uzAssignOv').classList.remove('show'); }
 
     function renderPrirazeniResults() {
-      const u = uloziste.find(x => x.id === selStore);
-      const L = u ? ulozisteLabels(u.typ) : { a: 'Police', b: 'Místo' };
       const term = (document.getElementById('uzAssignSearch').value || '').toLowerCase().trim();
-      let list = vina.slice();
+      // Nabízej jen NEzařazená vína — co je umístěné, dál nenabízíme.
+      let list = vina.filter(v => !v.ulozisteId);
+      const volnychCelkem = list.length;
       if (term) {
         list = list.filter(v =>
           (v.nazev || '').toLowerCase().includes(term) ||
@@ -488,25 +488,22 @@
           String(v.rocnik || '').includes(term) ||
           (v.odruda || '').toLowerCase().includes(term));
       }
-      // nezařazená vína první, pak podle názvu
-      list.sort((x, y) => (x.ulozisteId ? 1 : 0) - (y.ulozisteId ? 1 : 0) || (x.nazev || '').localeCompare(y.nazev || '', 'cs'));
+      list.sort((x, y) => (x.nazev || '').localeCompare(y.nazev || '', 'cs'));
       list = list.slice(0, 60);
       const host = document.getElementById('uzAssignResults');
-      if (!list.length) { host.innerHTML = '<div class="uz-assign-empty">Žádné víno neodpovídá hledání.</div>'; return; }
-      host.innerHTML = list.map(v => {
-        let placed = '';
-        if (v.ulozisteId) {
-          const cur = uloziste.find(z => z.id === v.ulozisteId);
-          const cl = cur ? ulozisteLabels(cur.typ) : L;
-          const pos = (v.pozA ? `${cl.a.toLowerCase()} ${v.pozA}` : '') + (v.pozB ? ` · ${v.pozB}` : '');
-          placed = `<span class="placed" title="Aktuálně umístěno">${escH((cur ? cur.nazev + ' · ' : '') + (pos || 'umístěno'))}</span>`;
-        }
-        return `<div class="brow" onclick="priraditVino('${v.id}')">
+      if (!list.length) {
+        host.innerHTML = `<div class="uz-assign-empty">${
+          volnychCelkem === 0
+            ? 'Všechna vína jsou už umístěná. Přidej nové víno, nebo nejdřív uvolni nějaké z police.'
+            : 'Žádné nezařazené víno neodpovídá hledání.'
+        }</div>`;
+        return;
+      }
+      host.innerHTML = list.map(v => `<div class="brow" onclick="priraditVino('${v.id}')">
           <span class="cdot2 ${barvaClass(v.barva)}"></span>
           <div><div class="nm">${escH(v.nazev || 'Bez názvu')}</div><div class="sub">${escH(v.vinarstvi || '')}${v.rocnik ? ' · ' + v.rocnik : ''}</div></div>
-          ${placed || `<span class="qty">${Number(v.pocetLahvi) || 0}×</span>`}
-        </div>`;
-      }).join('');
+          <span class="qty">${Number(v.pocetLahvi) || 0}×</span>
+        </div>`).join('');
     }
 
     async function priraditVino(vinoId) {
