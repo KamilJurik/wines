@@ -25,6 +25,13 @@
     .uz-assign-results .brow{cursor:pointer}
     .uz-assign-results .placed{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--amber,#E6A23C);margin-left:auto;flex:none}
     .uz-assign-empty{padding:18px;text-align:center;color:var(--text-3,var(--text-soft));font-size:13px;background:var(--white)}
+    .uz-info-tag{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text-light,var(--text-muted));margin-bottom:8px}
+    .uz-info-name{font-family:'Cormorant Garamond',serif;font-size:27px;font-weight:600;line-height:1.12}
+    .uz-info-win{color:var(--text-light,var(--text-muted));font-size:14px;margin-top:3px}
+    .uz-info-meta{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin-top:18px}
+    .uz-info-meta .k{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3,var(--text-soft))}
+    .uz-info-meta .v{font-size:14px;font-weight:600;margin-top:2px}
+    .uz-info-stars{color:var(--gold,#DCB378);font-size:15px;letter-spacing:1px}
     .uz-stores{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-bottom:20px}
     .uz-store{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-md,14px);padding:16px;cursor:pointer;transition:.15s;position:relative}
     .uz-store:hover{border-color:var(--border-2,var(--line2));transform:translateY(-2px)}
@@ -234,6 +241,11 @@
     </div>
   </div>
 
+  <!-- Modal: rychlý náhled vína -->
+  <div class="uz-modal-ov" id="uzInfoOv" onclick="if(event.target===this)zavritInfo()">
+    <div class="uz-modal" id="uzInfoCard"></div>
+  </div>
+
   <div class="uz-tip" id="uzTip"></div>
 
   <footer class="app-footer">
@@ -413,7 +425,7 @@
             const q = arr.reduce((s, x) => s + (Number(x.pocetLahvi) || 0), 0);
             const dim = (selPolice !== null && selPolice !== a) ? 'opacity:.32;' : '';
             const tip = arr.map(x => `${x.nazev} (${x.rocnik || '?'}) · ${Number(x.pocetLahvi) || 0}×`).join(' / ');
-            slots += `<div class="slot full" style="${dim}" data-tip="${escH(tip)}|${L.a} ${a} · ${L.b} ${b}" onclick="otevritVino('${v.id}')">
+            slots += `<div class="slot full" style="${dim}" data-tip="${escH(tip)}|${L.a} ${a} · ${L.b} ${b}" onclick="otevritInfo('${v.id}')">
               <span class="q">${q}</span><span class="bottle ${barvaClass(v.barva)}"></span></div>`;
           } else {
             slots += `<div class="slot empty" title="Přiřadit víno na ${L.a.toLowerCase()} ${a} · ${L.b.toLowerCase()} ${b}" onclick="otevritPrirazeni(${a},${b})"></div>`;
@@ -459,6 +471,53 @@
     }
 
     function otevritVino(id) { window.location.href = 'vino.html?id=' + id; }
+
+    // ── Rychlý náhled vína (modal) ──
+    const BARVA_NAZEV = { cervene:'Červené', bile:'Bílé', rose:'Rosé', oranzove:'Oranžové', sumive:'Šumivé', none:'—' };
+    function otevritInfo(id) {
+      const v = vina.find(x => x.id === id);
+      if (!v) return;
+      const bcl = barvaClass(v.barva);
+      const L = ulozisteLabels(v.ulozisteTyp);
+      const pos = (v.pozA ? `${L.a.toLowerCase()} ${v.pozA}` : '') + (v.pozB ? ` · ${L.b.toLowerCase()} ${v.pozB}` : '');
+      const stars = v.hodnoceni ? `<span class="uz-info-stars">${hvezdyText(v.hodnoceni)}</span> ${Number(v.hodnoceni)}` : '—';
+      const meta = [
+        ['Hodnocení', stars],
+        ['Lahví', (Number(v.pocetLahvi) || 0) + '×'],
+        ['Barva', BARVA_NAZEV[bcl] || (v.barva || '—')],
+        ['Ročník', v.rocnik || '—'],
+        ['Odrůda', escH(v.odruda || '—')],
+        ['Umístění', escH((v.ulozisteNazev || '') + (pos ? ' · ' + pos : '')) || '—'],
+      ];
+      document.getElementById('uzInfoCard').innerHTML = `
+        <div class="uz-info-tag"><span class="cdot2 ${bcl}"></span>${escH(v.vinarskaOblast || (BARVA_NAZEV[bcl] || ''))}</div>
+        <div class="uz-info-name">${escH(v.nazev || 'Bez názvu')}</div>
+        <div class="uz-info-win">${escH(v.vinarstvi || '')}${v.zemePouvodu ? ' · ' + escH(v.zemePouvodu) : ''}</div>
+        <div class="uz-info-meta">
+          ${meta.map(([k, val]) => `<div><div class="k">${k}</div><div class="v">${val}</div></div>`).join('')}
+        </div>
+        <div class="uz-modal-actions">
+          <button class="btn btn-primary" onclick="otevritVino('${v.id}')">Otevřít detail vína</button>
+          <button class="btn btn-secondary" onclick="zavritInfo()">Zavřít</button>
+          <button class="btn btn-danger" onclick="odebratZPolice('${v.id}')">Odebrat z police</button>
+        </div>`;
+      document.getElementById('uzInfoOv').classList.add('show');
+    }
+    function zavritInfo() { document.getElementById('uzInfoOv').classList.remove('show'); }
+    async function odebratZPolice(id) {
+      if (!confirm('Odebrat víno z police? Zůstane ve sbírce, jen ztratí umístění.')) return;
+      try {
+        await db.collection('vina').doc(id).update({
+          ulozisteId: null, ulozisteNazev: '', ulozisteTyp: '', pozA: '', pozB: '',
+        });
+        await nacistData();
+        renderStores();
+        renderDetail();
+        zavritInfo();
+      } catch (e) {
+        alert('Nepodařilo se odebrat: ' + (e && e.message || e));
+      }
+    }
 
     // ── Přiřazení vína na pozici (modal) ──
     let prirA = null, prirB = null;
