@@ -135,6 +135,7 @@
             <div class="card" id="pitNyniBanner" style="display:none">
               <div class="card-h-label">🍷 Pít dnes · vhodné nyní</div>
               <div id="pitNyniList"></div>
+              <div id="pitNyniPager" style="display:none;align-items:center;gap:10px;justify-content:flex-end;margin-top:8px;font-size:12px"></div>
             </div>
           </div>
           <div class="card bento-map map-card" id="mapSection" style="display:none">
@@ -599,19 +600,49 @@
       const banner = document.getElementById('pitNyniBanner');
       if (pitNyni.length) {
         banner.style.display = 'block';
-        document.getElementById('pitNyniList').innerHTML = pitNyni.map(v =>
-          `<a class="pit-nyni-item" href="vino.html?id=${v.id}">
-            <span>${esc(v.nazev || '—')}${v.rocnik ? ' (' + v.rocnik + ')' : ''}</span>
-            <span class="pit-nyni-info">🍾 ${v.pocetLahvi} ${sklonujLahev(v.pocetLahvi)} · ${v.pitOd}–${v.pitDo}</span>
-          </a>`
-        ).join('');
+        pitNyniData = pitNyni;
+        pitNyniPage = 1;
+        renderPitNyni();
       } else {
         banner.style.display = 'none';
+        pitNyniData = [];
       }
 
       // Dashboard se vždy renderuje (CSS rozhodne o viditelnosti)
       renderDashboard(seznam);
     }
+
+    // ── „Pít dnes" se stránkováním po 10 ──────────────────────
+    let pitNyniData = [];
+    let pitNyniPage = 1;
+    const PIT_PAGE = 10;
+    function renderPitNyni() {
+      const list = document.getElementById('pitNyniList');
+      const pager = document.getElementById('pitNyniPager');
+      const total = pitNyniData.length;
+      const pages = Math.max(1, Math.ceil(total / PIT_PAGE));
+      if (pitNyniPage > pages) pitNyniPage = pages;
+      if (pitNyniPage < 1) pitNyniPage = 1;
+      const start = (pitNyniPage - 1) * PIT_PAGE;
+      const slice = pitNyniData.slice(start, start + PIT_PAGE);
+      list.innerHTML = slice.map(v =>
+        `<a class="pit-nyni-item" href="vino.html?id=${v.id}">
+          <span>${esc(v.nazev || '—')}${v.rocnik ? ' (' + v.rocnik + ')' : ''}</span>
+          <span class="pit-nyni-info">🍾 ${v.pocetLahvi} ${sklonujLahev(v.pocetLahvi)} · ${v.pitOd}–${v.pitDo}</span>
+        </a>`
+      ).join('');
+      if (total > PIT_PAGE) {
+        pager.style.display = 'flex';
+        pager.innerHTML =
+          `<button class="b b-ghost b-sm" ${pitNyniPage <= 1 ? 'disabled' : ''} onclick="pitNyniNa(${pitNyniPage - 1})">‹</button>` +
+          `<span style="color:var(--text-light)">${start + 1}–${Math.min(start + PIT_PAGE, total)} z ${total}</span>` +
+          `<button class="b b-ghost b-sm" ${pitNyniPage >= pages ? 'disabled' : ''} onclick="pitNyniNa(${pitNyniPage + 1})">›</button>`;
+      } else {
+        pager.style.display = 'none';
+        pager.innerHTML = '';
+      }
+    }
+    function pitNyniNa(p) { pitNyniPage = p; renderPitNyni(); }
 
     function renderDashboard(seznam) {
       const nyni = new Date().getFullYear();
