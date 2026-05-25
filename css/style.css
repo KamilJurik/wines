@@ -1704,7 +1704,7 @@ body {
 .map-card { padding: 0; overflow: hidden; }
 #originsMap {
   width: 100%;
-  height: 320px;
+  min-height: 320px;
   background: var(--cream);
 }
 .leaflet-popup-content { font-size: 12px; line-height: 1.4; }
@@ -2196,6 +2196,8 @@ html:not([data-theme="light"]) .similar-wine-meta {
 /* levý sloupec: Nejlépe roste, ať se dolní okraj zarovná s mapou */
 .bento-col > .card:first-child { flex: 1; }
 .bento-map .card-h-label { flex: 0 0 auto; }
+.bento-map > .map-card { flex: 1; display: flex; flex-direction: column; }
+.bento-map > .map-card #originsMap { flex: 1; }
 
 /* Grafy-filtry v levém menu */
 .sb-filter .sb-section-label { margin-bottom: 4px; }

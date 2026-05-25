@@ -182,18 +182,24 @@
             </div>
           </div>
 
-          <!-- Vlevo: Nejlépe hodnocená + Pít dnes; vpravo: Mapa (zarovnané dolní okraje) -->
+          <!-- Vlevo: Pít dnes; vpravo: Nejlépe hodnocená + Mapa -->
           <div class="bento-col">
-            <div class="card"><div class="card-h-label">⭐ Nejlépe hodnocená</div><div id="nejlepsiVina"></div></div>
             <div class="card" id="pitNyniBanner" style="display:none">
               <div class="card-h-label">🍷 Pít dnes · vhodné nyní</div>
               <div id="pitNyniList"></div>
               <div id="pitNyniPager" style="display:none;align-items:center;gap:10px;justify-content:flex-end;margin-top:8px;font-size:12px"></div>
             </div>
           </div>
-          <div class="card bento-map map-card" id="mapSection" style="display:none">
-            <div class="card-h-label" style="padding-bottom:8px">🗺️ Mapa původu</div>
-            <div id="originsMap"></div>
+          <div class="bento-map">
+            <div class="card">
+              <div class="card-h-label">⭐ Nejlépe hodnocená</div>
+              <div id="nejlepsiVina"></div>
+              <div id="nejlepsiPager" style="display:none;align-items:center;gap:10px;justify-content:flex-end;margin-top:8px;font-size:12px"></div>
+            </div>
+            <div class="card map-card" id="mapSection" style="display:none">
+              <div class="card-h-label" style="padding-bottom:8px">🗺️ Mapa původu</div>
+              <div id="originsMap"></div>
+            </div>
           </div>
 
           <!-- Nedávno otevřené (celá šířka, když jsou degustace) -->
@@ -703,6 +709,42 @@
     }
     function pitNyniNa(p) { pitNyniPage = p; renderPitNyni(); }
 
+    // ── „Nejlépe hodnocená" se stránkováním po 5 ──────────────
+    let nejlepsiData = [];
+    let nejlepsiPage = 1;
+    const NEJ_PAGE = 5;
+    function renderNejlepsi() {
+      const host = document.getElementById('nejlepsiVina');
+      const pager = document.getElementById('nejlepsiPager');
+      const total = nejlepsiData.length;
+      if (!total) {
+        host.innerHTML = '<div style="font-size:12px;color:var(--text-light)">Žádná hodnocení</div>';
+        if (pager) { pager.style.display = 'none'; pager.innerHTML = ''; }
+        return;
+      }
+      const pages = Math.max(1, Math.ceil(total / NEJ_PAGE));
+      if (nejlepsiPage > pages) nejlepsiPage = pages;
+      if (nejlepsiPage < 1) nejlepsiPage = 1;
+      const start = (nejlepsiPage - 1) * NEJ_PAGE;
+      const slice = nejlepsiData.slice(start, start + NEJ_PAGE);
+      host.innerHTML = slice.map(v =>
+        `<a class="top-wine-row" href="vino.html?id=${v.id}">
+          <div class="top-wine-name">${esc(v.nazev || 'Bez názvu')}</div>
+          <div class="top-wine-stars">${hvezdyText(v.hodnoceni)}</div>
+        </a>`).join('');
+      if (total > NEJ_PAGE) {
+        pager.style.display = 'flex';
+        pager.innerHTML =
+          `<button class="pit-pg-btn" aria-label="Předchozí" ${nejlepsiPage <= 1 ? 'disabled' : ''} onclick="nejlepsiNa(${nejlepsiPage - 1})">‹</button>` +
+          `<span class="pit-pg-info">${start + 1}–${Math.min(start + NEJ_PAGE, total)} z ${total}</span>` +
+          `<button class="pit-pg-btn" aria-label="Další" ${nejlepsiPage >= pages ? 'disabled' : ''} onclick="nejlepsiNa(${nejlepsiPage + 1})">›</button>`;
+      } else {
+        pager.style.display = 'none';
+        pager.innerHTML = '';
+      }
+    }
+    function nejlepsiNa(p) { nejlepsiPage = p; renderNejlepsi(); }
+
     function renderDashboard(seznam) {
       const nyni = new Date().getFullYear();
       const n = seznam.length;
@@ -784,17 +826,11 @@
           }).join('')
         : '<div style="font-size:11px;color:var(--text-light)">Žádná data</div>';
 
-      // Top 3
-      const top3 = [...seznam].filter(v => v.hodnoceni)
-        .sort((a, b) => b.hodnoceni - a.hodnoceni || (b.datumPridani?.seconds || 0) - (a.datumPridani?.seconds || 0))
-        .slice(0, 3);
-      document.getElementById('nejlepsiVina').innerHTML = top3.length
-        ? top3.map(v =>
-            `<a class="top-wine-row" href="vino.html?id=${v.id}">
-              <div class="top-wine-name">${esc(v.nazev || 'Bez názvu')}</div>
-              <div class="top-wine-stars">${hvezdyText(v.hodnoceni)}</div>
-            </a>`).join('')
-        : '<div style="font-size:12px;color:var(--text-light)">Žádná hodnocení</div>';
+      // Nejlépe hodnocená — stránkování po 5
+      nejlepsiData = [...seznam].filter(v => v.hodnoceni)
+        .sort((a, b) => b.hodnoceni - a.hodnoceni || (b.datumPridani?.seconds || 0) - (a.datumPridani?.seconds || 0));
+      nejlepsiPage = 1;
+      renderNejlepsi();
 
       // Časová osa (#12). Mapa se renderuje zvlášť z FILTROVANÉHO seznamu (viz zobrazitVina).
       renderCasovouOsu(seznam);
