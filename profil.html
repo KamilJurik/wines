@@ -92,13 +92,27 @@
           </div>
           <div class="form-group" style="margin-bottom:0">
             <label for="u_typ">Typ</label>
-            <select id="u_typ">
+            <select id="u_typ" onchange="aktualizujKapacitaLabels()">
               <option value="vinoteka">Vinotéka (police → místa)</option>
               <option value="sklep">Sklep (boxy → řady)</option>
             </select>
           </div>
         </div>
-        <button class="btn btn-primary" style="margin-top:12px" id="addUlozisteBtn" onclick="pridatUloziste()">+ Přidat úložiště</button>
+        <div class="grid2" style="margin-top:12px">
+          <div class="form-group" style="margin-bottom:0">
+            <label id="u_rows_lbl" for="u_rows">Počet polic</label>
+            <input type="number" id="u_rows" min="1" max="60" placeholder="např. 4">
+          </div>
+          <div class="form-group" style="margin-bottom:0">
+            <label id="u_cols_lbl" for="u_cols">Počet míst v polici</label>
+            <input type="number" id="u_cols" min="1" max="60" placeholder="např. 6">
+          </div>
+        </div>
+        <div class="form-hint" style="margin-top:6px">Kapacita je nepovinná — umožní vykreslit regál i s prázdnými místy v pohledu Úložiště.</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+          <button class="btn btn-primary" id="addUlozisteBtn" onclick="pridatUloziste()">+ Přidat úložiště</button>
+          <button class="btn btn-secondary" id="cancelUlozisteBtn" onclick="zrusitEditUloziste()" style="display:none">Zrušit úpravy</button>
+        </div>
       </div>
     </div>
 
@@ -280,6 +294,18 @@
     // ── Úložiště (vinotéky / sklepy) ──────────────────────────
     function escUl(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
+    let editUlozisteId = null;        // null = přidávám nové; jinak edituju
+    let _ulozisteCache = [];
+
+    function aktualizujKapacitaLabels() {
+      const typ = document.getElementById('u_typ').value;
+      const L = ulozisteLabels(typ);  // {a:'Police',b:'Místo'} / {a:'Box',b:'Řada'}
+      document.getElementById('u_rows_lbl').textContent = 'Počet ' + (typ === 'sklep' ? 'boxů' : 'polic');
+      document.getElementById('u_cols_lbl').textContent = 'Počet ' + (typ === 'sklep' ? 'řad v boxu' : 'míst v polici');
+      document.getElementById('u_rows').placeholder = typ === 'sklep' ? 'např. 3' : 'např. 4';
+      document.getElementById('u_cols').placeholder = typ === 'sklep' ? 'např. 5' : 'např. 6';
+    }
+
     async function nacistUloziste() {
       const wrap = document.getElementById('ulozisteList');
       try {
@@ -287,6 +313,7 @@
           .where('userId', '==', auth.currentUser.uid).get();
         const items = snap.docs.map(d => ({ id: d.id, ...d.data() }))
           .sort((a, b) => (a.nazev || '').localeCompare(b.nazev || '', 'cs'));
+        _ulozisteCache = items;
         if (!items.length) {
           wrap.innerHTML = '<div class="form-hint">Zatím nemáš žádné úložiště. Přidej první níže.</div>';
           return;
@@ -294,12 +321,16 @@
         wrap.innerHTML = items.map(u => {
           const lbl = ulozisteTypNazev(u.typ);
           const sub = u.typ === 'sklep' ? 'boxy → řady' : 'police → místa';
+          const kap = (u.rows && u.cols)
+            ? ` · ${u.rows}×${u.cols} = ${u.rows * u.cols} míst`
+            : ' · kapacita nezadána';
           return `<div class="user-row" style="margin-bottom:8px">
             <div class="user-avatar">${u.typ === 'sklep' ? '🗄️' : '🍷'}</div>
             <div class="user-info">
               <div class="user-name">${escUl(u.nazev)}</div>
-              <div class="user-email">${lbl} · ${sub}</div>
+              <div class="user-email">${lbl} · ${sub}${kap}</div>
             </div>
+            <button class="btn btn-secondary btn-sm" style="margin-right:6px" onclick="upravitUloziste('${u.id}')">Upravit</button>
             <button class="btn btn-danger btn-sm" onclick="smazatUloziste('${u.id}','${escUl(u.nazev)}')">Smazat</button>
           </div>`;
         }).join('');
@@ -308,25 +339,59 @@
       }
     }
 
+    function upravitUloziste(id) {
+      const u = _ulozisteCache.find(x => x.id === id);
+      if (!u) return;
+      editUlozisteId = id;
+      document.getElementById('u_nazev').value = u.nazev || '';
+      document.getElementById('u_typ').value   = u.typ || 'vinoteka';
+      document.getElementById('u_rows').value   = u.rows || '';
+      document.getElementById('u_cols').value   = u.cols || '';
+      aktualizujKapacitaLabels();
+      document.getElementById('addUlozisteBtn').textContent = 'Uložit změny';
+      document.getElementById('cancelUlozisteBtn').style.display = 'inline-flex';
+      document.getElementById('u_nazev').focus();
+      document.getElementById('u_nazev').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function zrusitEditUloziste() {
+      editUlozisteId = null;
+      document.getElementById('u_nazev').value = '';
+      document.getElementById('u_rows').value = '';
+      document.getElementById('u_cols').value = '';
+      document.getElementById('addUlozisteBtn').textContent = '+ Přidat úložiště';
+      document.getElementById('cancelUlozisteBtn').style.display = 'none';
+    }
+
     async function pridatUloziste() {
       const nazev = document.getElementById('u_nazev').value.trim();
       const typ   = document.getElementById('u_typ').value;
       if (!nazev) { zobrazMsg('Zadej název úložiště.', 'error'); return; }
+      const rowsRaw = parseInt(document.getElementById('u_rows').value, 10);
+      const colsRaw = parseInt(document.getElementById('u_cols').value, 10);
+      const rows = (rowsRaw > 0) ? rowsRaw : null;
+      const cols = (colsRaw > 0) ? colsRaw : null;
       const btn = document.getElementById('addUlozisteBtn');
-      btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Přidávám…';
+      btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Ukládám…';
       try {
-        await db.collection('uloziste').add({
-          userId: auth.currentUser.uid,
-          nazev, typ,
-          datumVytvoreni: firebase.firestore.FieldValue.serverTimestamp(),
-        });
-        document.getElementById('u_nazev').value = '';
+        if (editUlozisteId) {
+          await db.collection('uloziste').doc(editUlozisteId).update({ nazev, typ, rows, cols });
+          zobrazMsg('Úložiště upraveno.', 'success');
+        } else {
+          await db.collection('uloziste').add({
+            userId: auth.currentUser.uid,
+            nazev, typ, rows, cols,
+            datumVytvoreni: firebase.firestore.FieldValue.serverTimestamp(),
+          });
+          zobrazMsg('Úložiště přidáno.', 'success');
+        }
+        zrusitEditUloziste();
         await nacistUloziste();
-        zobrazMsg('Úložiště přidáno.', 'success');
       } catch (err) {
         zobrazMsg('Chyba: ' + err.message, 'error');
       }
-      btn.disabled = false; btn.textContent = '+ Přidat úložiště';
+      btn.disabled = false;
+      btn.textContent = editUlozisteId ? 'Uložit změny' : '+ Přidat úložiště';
     }
 
     async function smazatUloziste(id, nazev) {

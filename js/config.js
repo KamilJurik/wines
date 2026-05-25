@@ -19,7 +19,7 @@ db.enablePersistence({ synchronizeTabs: true }).catch(function (err) {
   console.warn('Firestore persistence nedostupná:', err && err.code);
 });
 
-const APP_VERSION = '3.0';
+const APP_VERSION = '3.1';
 const ADMIN_EMAIL = 'kamil.jurik@easyportal365.com';
 
 // ── Souhrnný dokument (agregace na uživatele) ───────────────
