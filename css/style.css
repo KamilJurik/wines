@@ -1995,6 +1995,7 @@ html:not([data-theme="light"]) .similar-wine-meta {
 .sb-brand-name { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; line-height: 1; }
 .sb-brand-name em { font-family: var(--serif-italic); font-style: italic; color: var(--gold); font-weight: 500; font-size: 1.15em; }
 .sb-brand-dot { width: 5px; height: 5px; background: var(--wine); border-radius: 50%; margin-left: 4px; align-self: flex-end; margin-bottom: 4px; }
+a.sb-brand, a.brand-home, a.header-brand-row { text-decoration: none; color: inherit; cursor: pointer; }
 .quick-add { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--white); border: 1px solid var(--border); border-radius: var(--r-sm); color: var(--text-light); font-size: 12.5px; cursor: pointer; transition: all .12s; }
 .quick-add:hover { border-color: var(--border-2); color: var(--text); }
 .quick-add svg { color: var(--text-3); }
