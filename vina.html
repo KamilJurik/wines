@@ -395,6 +395,16 @@
         if (tabV) tabV.style.display = '';
       }
       nacistVina();
+
+      // Odkazy z jiných stránek: ?tab=wishlist|vsechna a #sekce
+      try {
+        const _tab = new URLSearchParams(location.search).get('tab');
+        if (_tab === 'wishlist' || (_tab === 'vsechna' && jeAdmin)) prepnoutTab(_tab);
+      } catch (e) {}
+      if (location.hash) {
+        const _id = location.hash.slice(1);
+        setTimeout(() => skrolNa(_id), 450);
+      }
     });
 
     // ── Firestore listener (s unsubscribe — fix memory leaku) ──
