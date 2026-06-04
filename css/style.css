@@ -793,6 +793,14 @@ body {
 .star-btn:hover,
 .star-btn.on { color: var(--gold); }
 .star-btn:hover { transform: scale(1.15); }
+.star-btn.half {
+  background: linear-gradient(90deg, var(--gold) 50%, var(--border-2) 50%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+.star-btn.half:hover { transform: scale(1.15); }
 
 .star-label {
   font-size: 13px;

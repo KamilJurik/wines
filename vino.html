@@ -392,11 +392,11 @@
             <div class="form-group">
               <label>Hodnocení</label>
               <div class="star-input-row" id="starRow">
-                <button class="star-btn" data-val="1" onclick="nastavHodnoceni(1)">★</button>
-                <button class="star-btn" data-val="2" onclick="nastavHodnoceni(2)">★</button>
-                <button class="star-btn" data-val="3" onclick="nastavHodnoceni(3)">★</button>
-                <button class="star-btn" data-val="4" onclick="nastavHodnoceni(4)">★</button>
-                <button class="star-btn" data-val="5" onclick="nastavHodnoceni(5)">★</button>
+                <button class="star-btn" data-val="1" onclick="starClick(event,1,'main')" onmousemove="starHover(event,1,'main')" onmouseleave="starLeave('main')">★</button>
+                <button class="star-btn" data-val="2" onclick="starClick(event,2,'main')" onmousemove="starHover(event,2,'main')" onmouseleave="starLeave('main')">★</button>
+                <button class="star-btn" data-val="3" onclick="starClick(event,3,'main')" onmousemove="starHover(event,3,'main')" onmouseleave="starLeave('main')">★</button>
+                <button class="star-btn" data-val="4" onclick="starClick(event,4,'main')" onmousemove="starHover(event,4,'main')" onmouseleave="starLeave('main')">★</button>
+                <button class="star-btn" data-val="5" onclick="starClick(event,5,'main')" onmousemove="starHover(event,5,'main')" onmouseleave="starLeave('main')">★</button>
                 <span class="star-label" id="starLabel">— bez hodnocení</span>
               </div>
             </div>
@@ -454,11 +454,11 @@
       <div class="form-group">
         <label>Hodnocení této láhve (volitelné)</label>
         <div class="star-input-row" id="otModalStars">
-          <button class="star-btn" data-val="1" onclick="otModalRating(1)">★</button>
-          <button class="star-btn" data-val="2" onclick="otModalRating(2)">★</button>
-          <button class="star-btn" data-val="3" onclick="otModalRating(3)">★</button>
-          <button class="star-btn" data-val="4" onclick="otModalRating(4)">★</button>
-          <button class="star-btn" data-val="5" onclick="otModalRating(5)">★</button>
+          <button class="star-btn" data-val="1" onclick="starClick(event,1,'modal')" onmousemove="starHover(event,1,'modal')" onmouseleave="starLeave('modal')">★</button>
+          <button class="star-btn" data-val="2" onclick="starClick(event,2,'modal')" onmousemove="starHover(event,2,'modal')" onmouseleave="starLeave('modal')">★</button>
+          <button class="star-btn" data-val="3" onclick="starClick(event,3,'modal')" onmousemove="starHover(event,3,'modal')" onmouseleave="starLeave('modal')">★</button>
+          <button class="star-btn" data-val="4" onclick="starClick(event,4,'modal')" onmousemove="starHover(event,4,'modal')" onmouseleave="starLeave('modal')">★</button>
+          <button class="star-btn" data-val="5" onclick="starClick(event,5,'modal')" onmousemove="starHover(event,5,'modal')" onmouseleave="starLeave('modal')">★</button>
           <span class="star-label" id="otModalStarsLabel">— bez hodnocení</span>
         </div>
       </div>
@@ -518,6 +518,48 @@
     let otModalRatingValue = 0;
 
     const POPISKY_HVEZD = ['— bez hodnocení', '★ Slabé', '★★ Průměrné', '★★★ Dobré', '★★★★ Velmi dobré', '★★★★★ Vynikající'];
+    const POPISKY_HVEZD_HALF = {
+      0.5: '½ Sotva pitelné', 1: '★ Slabé', 1.5: '★½ Podprůměrné',
+      2: '★★ Průměrné', 2.5: '★★½ Ujde', 3: '★★★ Dobré',
+      3.5: '★★★½ Nadprůměrné', 4: '★★★★ Velmi dobré', 4.5: '★★★★½ Výborné',
+      5: '★★★★★ Vynikající'
+    };
+    function starLabel(val) { return val ? (POPISKY_HVEZD_HALF[val] || (val + '★')) : '— bez hodnocení'; }
+
+    // Vybarví hvězdičky v dané sekci (main/modal) dle hodnoty (celočíselné i půlky)
+    function applyStarVisual(container, val) {
+      document.querySelectorAll(container + ' .star-btn').forEach(b => {
+        const bVal = parseInt(b.dataset.val);
+        b.classList.remove('on', 'half');
+        if (bVal <= Math.floor(val)) b.classList.add('on');
+        else if (val % 1 !== 0 && bVal === Math.ceil(val)) b.classList.add('half');
+      });
+    }
+
+    // Hover preview — ukazuje předpokládanou hodnotu při pohybu myší
+    function starHover(e, val, group) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const hval = (e.clientX - rect.left) < rect.width / 2 ? val - 0.5 : val;
+      applyStarVisual(group === 'modal' ? '#otModalStars' : '#starRow', hval);
+    }
+    // Po opuštění hvězdičky obnovit aktuální uloženou hodnotu
+    function starLeave(group) {
+      if (group === 'modal') {
+        applyStarVisual('#otModalStars', otModalRatingValue || 0);
+      } else {
+        applyStarVisual('#starRow', hodnoceni || 0);
+      }
+    }
+    // Klik — levá polovina = X−0.5, pravá = X
+    function starClick(e, val, group) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const finalVal = (e.clientX - rect.left) < rect.width / 2 ? val - 0.5 : val;
+      if (group === 'modal') {
+        otModalRating(finalVal);
+      } else {
+        nastavHodnoceni(finalVal);
+      }
+    }
 
     // ── Inicializace českého datepickeru ──────────────────────
     (function initDatePicker() {
@@ -1062,10 +1104,8 @@
     // ── Hodnocení hvězdičkami ─────────────────────────────────
     function nastavHodnoceni(val) {
       hodnoceni = val;
-      document.querySelectorAll('.star-btn').forEach(b => {
-        b.classList.toggle('on', parseInt(b.dataset.val) <= val);
-      });
-      document.getElementById('starLabel').textContent = POPISKY_HVEZD[val] || '';
+      applyStarVisual('#starRow', val || 0);
+      document.getElementById('starLabel').textContent = starLabel(val);
     }
 
     // ── Přepínání tabů vyhledávání ────────────────────────────
@@ -1846,7 +1886,7 @@ Pokud něco není na etiketě vidět, vynechej to (ne null, prostě nezahrň pol
         `Po otevření zbyde ${novy} ${skl} na skladě.`;
       // Reset modal stavů
       otModalRatingValue = 0;
-      document.querySelectorAll('#otModalStars .star-btn').forEach(b => b.classList.remove('on'));
+      document.querySelectorAll('#otModalStars .star-btn').forEach(b => b.classList.remove('on', 'half'));
       document.getElementById('otModalStarsLabel').textContent = '— bez hodnocení';
       document.getElementById('otModalKomentar').value = '';
       document.getElementById('otModalAktualizovatHlavni').checked = true;
@@ -1855,10 +1895,8 @@ Pokud něco není na etiketě vidět, vynechej to (ne null, prostě nezahrň pol
 
     function otModalRating(val) {
       otModalRatingValue = val;
-      document.querySelectorAll('#otModalStars .star-btn').forEach(b => {
-        b.classList.toggle('on', parseInt(b.dataset.val) <= val);
-      });
-      document.getElementById('otModalStarsLabel').textContent = POPISKY_HVEZD[val] || '';
+      applyStarVisual('#otModalStars', val || 0);
+      document.getElementById('otModalStarsLabel').textContent = starLabel(val);
     }
 
     async function potvrditOtevreni() {
